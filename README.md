@@ -1,5 +1,7 @@
 # Whyif
 
+**Use it online:** https://insaf0902.github.io/whyif/
+
 GIF <-> MP4 converter. One page (`web/index.html`) is both the website and the Android app's UI.
 
 - `web/index.html`: the whole web app. Host it anywhere over **https** (Chrome only offers the
