@@ -1022,9 +1022,10 @@
       padding-top: 18px;
       border-top: 1px solid var(--line);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      text-align: center;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 12px;
       font-size: 13px;
       color: var(--ink-muted);
@@ -1072,7 +1073,6 @@
       .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .engine-pill span.engine-text { display: none; }
       .engine-pill::after { content: attr(data-short); }
-      .footer { justify-content: center; text-align: center; }
     }
   </style>
 </head>
