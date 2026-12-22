@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="whyif_bg">#111110</color>
+    <style name="WhyifTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/whyif_bg</item>
+        <item name="android:colorAccent">@color/whyif_accent</item>
+        <item name="android:statusBarColor">@color/whyif_bg</item>
+    </style>
+</resources>

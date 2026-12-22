@@ -1,0 +1,3483 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whyif — Auto-Detect GIF ↔ Sendable MP4 Converter</title>
+  <meta name="description" content="Whyif automatically detects GIF or MP4 files and converts them into sendable H.264 MP4 or crisp animated GIF formats built for WhatsApp, Instagram, and Messenger. Made with love by insaf0902." />
+  <style>
+    /* ============================================================
+       WHYIF DESIGN SYSTEM
+       Tactile Swiss Studio × Analog Hardware
+       Made with love by insaf0902
+       ============================================================ */
+    :root {
+      --bg: #F3EFE6;
+      --bg-elev: #FFFEFA;
+      --bg-subtle: #EAE4D8;
+      --bg-inset: #E4DDD0;
+      --ink: #141412;
+      --ink-muted: #5C5950;
+      --ink-soft: #858074;
+      --line: rgba(20, 20, 18, 0.12);
+      --line-strong: rgba(20, 20, 18, 0.24);
+
+      --accent: #F04425;        /* Signal Vermilion — GIF → MP4 & primary hardware cue */
+      --accent-hover: #D9381C;
+      --accent-soft: rgba(240, 68, 37, 0.10);
+      --accent-ink: #FFFFFF;
+
+      --alt: #0B7A88;           /* Signal Teal — MP4 → GIF distinction */
+      --alt-soft: rgba(11, 122, 136, 0.11);
+
+      --ok: #0E8F63;
+      --ok-soft: rgba(14, 143, 99, 0.11);
+      --warn: #C26B07;
+      --warn-soft: rgba(194, 107, 7, 0.12);
+      --err: #C92A2A;
+      --err-soft: rgba(201, 42, 42, 0.10);
+
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 10px 28px -12px rgba(20, 20, 18, 0.11), 0 2px 6px rgba(20, 20, 18, 0.04);
+      --shadow-btn: 0 2px 0 rgba(20, 20, 18, 0.16), 0 6px 16px -4px rgba(240, 68, 37, 0.35);
+      --shadow-knob: 0 1px 3px rgba(20, 20, 18, 0.14);
+
+      --checker-a: #E8E3D9;
+      --checker-b: #F7F4EE;
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --radius-pill: 999px;
+
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #111110;
+      --bg-elev: #1A1A18;
+      --bg-subtle: #23221F;
+      --bg-inset: #0C0C0B;
+      --ink: #F5F2EB;
+      --ink-muted: #A6A297;
+      --ink-soft: #757166;
+      --line: rgba(245, 242, 235, 0.11);
+      --line-strong: rgba(245, 242, 235, 0.22);
+
+      --accent: #FF5A3B;
+      --accent-hover: #FF6E52;
+      --accent-soft: rgba(255, 90, 59, 0.15);
+      --accent-ink: #111110;
+
+      --alt: #25A6B6;
+      --alt-soft: rgba(37, 166, 182, 0.15);
+
+      --ok: #29C287;
+      --ok-soft: rgba(41, 194, 135, 0.14);
+      --warn: #F0A33A;
+      --warn-soft: rgba(240, 163, 58, 0.14);
+      --err: #FF6B6B;
+      --err-soft: rgba(255, 107, 107, 0.14);
+
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+      --shadow-btn: 0 2px 0 rgba(0, 0, 0, 0.35), 0 8px 22px -6px rgba(255, 90, 59, 0.4);
+      --shadow-knob: 0 1px 4px rgba(0, 0, 0, 0.45);
+
+      --checker-a: #1F1F1D;
+      --checker-b: #161614;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Subtle tactile paper grain overlay (zero grid lines!) */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 18px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ---- HEADER ---- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow-knob);
+      flex-shrink: 0;
+      transition: transform 0.25s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .brand:hover .brand-mark { transform: rotate(-6deg) scale(1.04); }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-soft);
+      letter-spacing: 0.02em;
+      margin-top: 3px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .engine-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .engine-pill.pro {
+      border-color: rgba(14, 143, 99, 0.35);
+      color: var(--ok);
+      background: var(--ok-soft);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn:active { transform: scale(0.95); }
+
+    /* ---- HERO & MODE SWITCH ---- */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 10px 0 4px;
+    }
+
+    .hero h1 {
+      font-size: clamp(32px, 5.4vw, 52px);
+      font-weight: 850;
+      letter-spacing: -0.048em;
+      line-height: 1.03;
+      margin: 0;
+      max-width: 720px;
+    }
+
+    .hero-copy {
+      margin: 0;
+      font-size: 15.5px;
+      color: var(--ink-muted);
+      max-width: 540px;
+    }
+
+    .detect-banner {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-knob);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease, transform 0.25s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .detect-banner.mode-gif2mp4 {
+      background: var(--accent-soft);
+      border-color: rgba(240, 68, 37, 0.35);
+      color: var(--accent);
+      transform: scale(1.03);
+    }
+
+    .detect-banner.mode-mp42gif {
+      background: var(--alt-soft);
+      border-color: rgba(11, 122, 136, 0.35);
+      color: var(--alt);
+      transform: scale(1.03);
+    }
+
+    .detect-sig {
+      font-weight: 500;
+      opacity: 0.8;
+      padding-left: 8px;
+      border-left: 1px solid currentColor;
+    }
+
+    /* ---- DROPZONE ---- */
+    .drop-stage {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--line-strong);
+      border-radius: calc(var(--radius-xl) - 6px);
+      background: var(--bg-subtle);
+      padding: 46px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
+      overflow: hidden;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone.dragover { transform: scale(0.992); }
+
+    /* Tactile viewfinder corner ticks */
+    .vf-corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--ink-soft);
+      opacity: 0.45;
+      pointer-events: none;
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .dropzone:hover .vf-corner, .dropzone.dragover .vf-corner { border-color: var(--accent); opacity: 0.9; }
+    .vf-tl { top: 14px; left: 14px; border-right: none; border-bottom: none; border-top-left-radius: 4px; }
+    .vf-tr { top: 14px; right: 14px; border-left: none; border-bottom: none; border-top-right-radius: 4px; }
+    .vf-bl { bottom: 14px; left: 14px; border-right: none; border-top: none; border-bottom-left-radius: 4px; }
+    .vf-br { bottom: 14px; right: 14px; border-left: none; border-top: none; border-bottom-right-radius: 4px; }
+
+    /* A real, transparent file input covers the whole drop zone. The browser opens the
+       picker itself, so nothing depends on a scripted click() of a hidden element. */
+    .file-hit {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      font-size: 0;
+      cursor: pointer;
+    }
+    .file-hit::file-selector-button { cursor: pointer; }
+    .dropzone:has(.file-hit:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .dropzone.loading .file-hit { pointer-events: none; }
+    .dropzone.loading .drop-glyph { animation: whyif-pulse 1s ease-in-out infinite; }
+    @keyframes whyif-pulse { 50% { opacity: 0.35; } }
+
+    .drop-glyph {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      box-shadow: var(--shadow-knob);
+      transition: transform 0.25s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .dropzone:hover .drop-glyph { transform: translateY(-3px) scale(1.04); }
+
+    .drop-title {
+      font-size: 19px;
+      font-weight: 720;
+      letter-spacing: -0.025em;
+      margin: 0;
+    }
+
+    .drop-meta {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .drop-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+    .btn-primary.alt-mode {
+      background: var(--alt);
+      box-shadow: 0 2px 0 rgba(20,20,18,0.16), 0 6px 16px -4px rgba(11,122,136,0.38);
+    }
+    .btn-primary.alt-mode:hover:not(:disabled) { filter: brightness(1.06); background: var(--alt); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-elev);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary:active:not(:disabled) { transform: translateY(0); }
+
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 4px 2px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .sample-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .sample-chip:hover {
+      border-color: var(--line-strong);
+      background: var(--bg-elev);
+      transform: translateY(-1px);
+    }
+
+    .chip-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* ---- PLATFORM STRIP ---- */
+    .compat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+      padding: 2px 0;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      font-family: var(--font-mono);
+    }
+
+    .compat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ---- WORKSPACE ---- */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 18px;
+      align-items: start;
+      animation: fadeUp 0.28s cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .seg-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line);
+      gap: 2px;
+    }
+
+    .seg-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 650;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .seg-tab.active {
+      background: var(--bg-elev);
+      color: var(--ink);
+      box-shadow: var(--shadow-knob);
+    }
+
+    .seg-tab:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Media viewport */
+    .stage-frame {
+      position: relative;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      min-height: 240px;
+      max-height: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--checker-b);
+      background-image:
+        linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      border: 1px solid var(--line);
+    }
+
+    .stage-frame img, .stage-frame video {
+      max-width: 100%;
+      max-height: 390px;
+      width: auto;
+      height: auto;
+      display: block;
+      object-fit: contain;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(17, 17, 16, 0.78);
+      color: #F5F2EB;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .stage-badge.out { background: var(--ok); color: #FFFFFF; }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .spec-cell {
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      min-width: 0;
+    }
+
+    .spec-k {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+    }
+
+    .spec-v {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Platform passport rows */
+    .passport {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      gap: 8px;
+    }
+
+    .pass-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      font-size: 13px;
+    }
+
+    .pass-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .pass-name { font-weight: 700; white-space: nowrap; }
+    .pass-note { font-size: 12px; color: var(--ink-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .pass-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .pass-pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pass-pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .pass-pill.wait { background: var(--bg-elev); color: var(--ink-soft); border: 1px solid var(--line); }
+
+    /* ---- CONTROLS ---- */
+    .file-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .file-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .file-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .pill-choice {
+      border: 1px solid var(--line);
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 8px 6px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .pill-choice:hover { border-color: var(--line-strong); color: var(--ink); }
+
+    .pill-choice.active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    .choice-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .choice-row .pill-choice {
+      flex: 1 1 0;
+      min-width: 58px;
+      padding: 7px 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--line-strong);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .swatch.active {
+      border-color: var(--accent);
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--bg-elev), 0 0 0 4px var(--accent);
+    }
+
+    .color-input {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 2px solid var(--line-strong);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      overflow: hidden;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .color-input::-webkit-color-swatch-wrapper { padding: 0; }
+    .color-input::-webkit-color-swatch { border: none; border-radius: 50%; }
+    .color-input::-moz-color-swatch { border: none; border-radius: 50%; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    #controlsMp42Gif input[type="range"] { accent-color: var(--alt); }
+
+    .trim-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-copy {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .toggle-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg-elev);
+      box-shadow: var(--shadow-knob);
+      transition: transform 0.18s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .switch.on { background: var(--accent); }
+    .switch.on.alt { background: var(--alt); }
+    .switch.on::after { transform: translateX(18px); }
+
+    /* Progress bar */
+    .progress-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.18s ease;
+    }
+
+    .progress-fill.alt { background: var(--alt); }
+
+    /* Result banner */
+    .result-box {
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      background: var(--ok-soft);
+      border: 1px solid rgba(14, 143, 99, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .result-title {
+      font-size: 14px;
+      font-weight: 750;
+      color: var(--ok);
+    }
+
+    .result-delta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .result-meta {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .result-actions .btn-primary,
+    .result-actions .btn-secondary {
+      flex: 1 1 130px;
+      white-space: nowrap;
+    }
+
+    .warn-callout {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--warn-soft);
+      border: 1px solid rgba(194, 107, 7, 0.28);
+      font-size: 12.5px;
+      color: var(--warn);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .err-callout {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--err-soft);
+      border: 1px solid rgba(201, 42, 42, 0.28);
+      font-size: 13px;
+      color: var(--err);
+    }
+
+    /* ---- FOOTER ---- */
+    .footer {
+      margin-top: 8px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .signature {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .sig-handle {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    .heart-icon {
+      color: var(--accent);
+      transition: transform 0.2s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    .signature:hover .heart-icon { transform: scale(1.25); }
+
+    .hidden { display: none !important; }
+
+    /* ---- RESPONSIVE ---- */
+    html, body { -webkit-tap-highlight-color: transparent; }
+    .engine-pill.android-ok { border-color: rgba(14, 143, 99, 0.35); color: var(--ok); background: var(--ok-soft); }
+
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .app-shell { padding: 14px 12px 28px; }
+      .dropzone { padding: 34px 16px; }
+      .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .engine-pill span.engine-text { display: none; }
+      .engine-pill::after { content: attr(data-short); }
+      .footer { justify-content: center; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top bar -->
+    <header class="topbar">
+      <a class="brand" href="#" id="brandHomeBtn" title="Whyif Home">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M6.5 14.5C7.9 14.5 8.6 9.5 10 9.5C11.4 9.5 12.1 14.5 13.5 14.5" stroke="#FF5A3B" stroke-width="2.1" stroke-linecap="round"/>
+            <polygon points="15.3,9.2 19.2,12 15.3,14.8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Whyif</div>
+          <div class="brand-sub">GIF ↔ MP4 STUDIO</div>
+        </div>
+      </a>
+
+      <div class="topbar-right">
+        <div class="engine-pill" id="enginePill" data-short="Browser">
+          <span class="engine-dot" id="engineDot"></span>
+          <span class="engine-text" id="engineText">Browser Engine · Private</span>
+        </div>
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle dark or light theme" title="Toggle theme">
+          <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="themeIconMoon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+      <h1>Drop it. We detect it.<br/>Make it send everywhere.</h1>
+      <p class="hero-copy">
+        Turn any GIF into a clean H.264 MP4 or any MP4 video into a crisp looping GIF — tuned automatically for WhatsApp, Instagram, and Messenger.
+      </p>
+      <div class="detect-banner" id="detectBanner">
+        <span id="detectModeText">AUTO-DETECT · GIF ↔ MP4</span>
+        <span class="detect-sig hidden" id="detectSigText">GIF89a</span>
+      </div>
+    </section>
+
+    <!-- Drop Stage (initial landing view) -->
+    <main>
+      <section class="drop-stage" id="dropStage">
+        <div class="dropzone" id="dropzone">
+          <input class="file-hit" id="fileInput" type="file" title="" aria-label="Choose a GIF or video file" accept="image/gif,video/*,.gif,.mp4,.m4v,.mov,.webm" />
+          <span class="vf-corner vf-tl"></span>
+          <span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span>
+          <span class="vf-corner vf-br"></span>
+
+          <div class="drop-glyph" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div>
+            <h2 class="drop-title" id="dropTitle">Drop a GIF or MP4 right here</h2>
+            <p class="drop-meta" id="dropMeta" aria-live="polite">Whyif reads file headers automatically — never picks the wrong format.</p>
+          </div>
+          <div class="drop-actions">
+            <span class="btn-primary" id="browseBtn" aria-hidden="true">Choose File</span>
+          </div>
+        </div>
+
+        <div class="err-callout hidden" id="dropError" style="margin-top:12px" role="alert"></div>
+
+        <div class="sample-row">
+          <span>No file handy? Test live:</span>
+          <button class="sample-chip" id="sampleGifBtn" type="button">
+            <span class="chip-dot" style="background: var(--accent);"></span>
+            Try Sample GIF → MP4
+          </button>
+          <button class="sample-chip" id="sampleMp4Btn" type="button">
+            <span class="chip-dot" style="background: var(--alt);"></span>
+            Try Sample MP4 → GIF
+          </button>
+        </div>
+      </section>
+
+      <!-- Workspace (shown after file detection) -->
+      <section class="workspace hidden" id="workspace">
+        <!-- Left: Preview & Passport -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-label">Preview Stage</span>
+            <div class="seg-tabs" role="tablist" aria-label="Compare source and output">
+              <button class="seg-tab active" id="tabOriginal" type="button" role="tab" aria-selected="true">Original</button>
+              <button class="seg-tab" id="tabConverted" type="button" role="tab" aria-selected="false" disabled>Converted</button>
+            </div>
+          </div>
+
+          <div class="stage-frame" id="stageFrame">
+            <span class="stage-badge" id="stageBadge">SOURCE</span>
+            <img id="previewImg" alt="Media preview" class="hidden" />
+            <video id="previewVideo" controls loop playsinline muted class="hidden"></video>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-cell">
+              <div class="spec-k">Format</div>
+              <div class="spec-v" id="specFormat">—</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Dimensions</div>
+              <div class="spec-v" id="specDims">—</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Duration</div>
+              <div class="spec-v" id="specDur">—</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Size</div>
+              <div class="spec-v" id="specSize">—</div>
+            </div>
+          </div>
+
+          <!-- Platform Compatibility Passport -->
+          <div class="passport" id="passport">
+            <div class="panel-label" style="margin-bottom: 2px;">Sendability Passport</div>
+            <div class="pass-row">
+              <div class="pass-left">
+                <span class="pass-name">WhatsApp</span>
+                <span class="pass-note" id="passWaNote">Waiting for conversion</span>
+              </div>
+              <span class="pass-pill wait" id="passWaPill">Ready</span>
+            </div>
+            <div class="pass-row">
+              <div class="pass-left">
+                <span class="pass-name">Instagram</span>
+                <span class="pass-note" id="passIgNote">Waiting for conversion</span>
+              </div>
+              <span class="pass-pill wait" id="passIgPill">Ready</span>
+            </div>
+            <div class="pass-row">
+              <div class="pass-left">
+                <span class="pass-name">Messenger</span>
+                <span class="pass-note" id="passMsNote">Waiting for conversion</span>
+              </div>
+              <span class="pass-pill wait" id="passMsPill">Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Smart Controls & Convert -->
+        <div class="panel">
+          <div class="file-line">
+            <div style="min-width: 0;">
+              <div class="file-title" id="fileNameLabel">—</div>
+              <div class="file-sub" id="fileMetaSub">Auto-detected</div>
+            </div>
+            <button class="btn-secondary" id="changeFileBtn" type="button">Change</button>
+          </div>
+
+          <!-- Platform target selector -->
+          <div class="control-group">
+            <div class="control-label">
+              <span>Target App Preset</span>
+              <span class="control-val" id="presetHint">Universal safe spot</span>
+            </div>
+            <div class="preset-grid" id="presetGrid">
+              <button class="pill-choice active" type="button" data-preset="all">All Apps</button>
+              <button class="pill-choice" type="button" data-preset="whatsapp">WhatsApp</button>
+              <button class="pill-choice" type="button" data-preset="instagram">Instagram</button>
+              <button class="pill-choice" type="button" data-preset="messenger">Messenger</button>
+            </div>
+          </div>
+
+          <!-- GIF -> MP4 Controls -->
+          <div id="controlsGif2Mp4" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="control-group">
+              <div class="control-label">
+                <span>Max Width</span>
+                <span class="control-val" id="g2mWidthVal">720px max (even)</span>
+              </div>
+              <div class="choice-row" id="g2mWidthRow">
+                <button class="pill-choice" type="button" data-val="360">360px</button>
+                <button class="pill-choice" type="button" data-val="480">480px</button>
+                <button class="pill-choice active" type="button" data-val="720">720px</button>
+                <button class="pill-choice" type="button" data-val="0">Orig</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Duration &amp; Looping</span>
+                <span class="control-val" id="g2mLoopVal">Auto ≥3s</span>
+              </div>
+              <div class="choice-row" id="g2mLoopRow">
+                <button class="pill-choice" type="button" data-val="1">1×</button>
+                <button class="pill-choice active" type="button" data-val="auto3">≥3s</button>
+                <button class="pill-choice" type="button" data-val="2">2×</button>
+                <button class="pill-choice" type="button" data-val="3">3×</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Quality</span>
+                <span class="control-val" id="g2mQualVal">Balanced</span>
+              </div>
+              <div class="choice-row" id="g2mQualRow">
+                <button class="pill-choice" type="button" data-val="compact">Compact</button>
+                <button class="pill-choice active" type="button" data-val="balanced">Balanced</button>
+                <button class="pill-choice" type="button" data-val="crisp">Crisp</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Background (for transparent GIFs)</span>
+                <span class="control-val" id="g2mBgVal">#000000</span>
+              </div>
+              <div class="swatch-row">
+                <button class="swatch active" type="button" data-bg="#000000" style="background:#000000;" aria-label="Black background"></button>
+                <button class="swatch" type="button" data-bg="#FFFFFF" style="background:#FFFFFF;" aria-label="White background"></button>
+                <button class="swatch" type="button" data-bg="#F3EFE6" style="background:#F3EFE6;" aria-label="Warm paper background"></button>
+                <button class="swatch" type="button" data-bg="#F04425" style="background:#F04425;" aria-label="Vermilion background"></button>
+                <input class="color-input" id="g2mBgPicker" type="color" value="#000000" aria-label="Custom background color" />
+              </div>
+            </div>
+
+            <div class="toggle-line" id="silentAudioToggle" role="switch" aria-checked="true" tabindex="0">
+              <div>
+                <div class="toggle-copy">Silent Audio Track (AAC)</div>
+                <div class="toggle-hint" id="silentAudioHint">Active on Pro libx264 server engine for IG Reels</div>
+              </div>
+              <div class="switch on" id="silentAudioSwitch"></div>
+            </div>
+          </div>
+
+          <!-- MP4 -> GIF Controls -->
+          <div id="controlsMp42Gif" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="control-group">
+              <div class="control-label">
+                <span>Trim Clip</span>
+                <span class="control-val" id="m2gTrimVal">0.0s → 0.0s</span>
+              </div>
+              <div class="trim-row">
+                <div>
+                  <div class="file-sub">Start</div>
+                  <input id="m2gStart" type="range" min="0" max="10" step="0.1" value="0" />
+                </div>
+                <div>
+                  <div class="file-sub">End</div>
+                  <input id="m2gEnd" type="range" min="0.5" max="10" step="0.1" value="3" />
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Frame Rate</span>
+                <span class="control-val" id="m2gFpsVal">12 fps</span>
+              </div>
+              <div class="choice-row" id="m2gFpsRow">
+                <button class="pill-choice" type="button" data-val="8">8</button>
+                <button class="pill-choice active" type="button" data-val="12">12</button>
+                <button class="pill-choice" type="button" data-val="15">15</button>
+                <button class="pill-choice" type="button" data-val="20">20</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Max Width</span>
+                <span class="control-val" id="m2gWidthVal">480px</span>
+              </div>
+              <div class="choice-row" id="m2gWidthRow">
+                <button class="pill-choice" type="button" data-val="240">240</button>
+                <button class="pill-choice" type="button" data-val="360">360</button>
+                <button class="pill-choice active" type="button" data-val="480">480</button>
+                <button class="pill-choice" type="button" data-val="600">600</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Colors &amp; Loop</span>
+                <span class="control-val" id="m2gColorVal">128 colors</span>
+              </div>
+              <div class="choice-row" id="m2gColorRow">
+                <button class="pill-choice" type="button" data-val="64">64</button>
+                <button class="pill-choice active" type="button" data-val="128">128</button>
+                <button class="pill-choice" type="button" data-val="256">256</button>
+              </div>
+              <div class="choice-row" id="m2gLoopRow" style="margin-top: 2px;">
+                <button class="pill-choice active" type="button" data-val="infinite">Loop</button>
+                <button class="pill-choice" type="button" data-val="boomerang">Boomerang</button>
+                <button class="pill-choice" type="button" data-val="once">Once</button>
+              </div>
+            </div>
+
+            <div class="toggle-line" id="ditherToggle" role="switch" aria-checked="true" tabindex="0">
+              <div>
+                <div class="toggle-copy">Smooth Dithering</div>
+                <div class="toggle-hint">Floyd-Steinberg reduces color banding</div>
+              </div>
+              <div class="switch on alt" id="ditherSwitch"></div>
+            </div>
+          </div>
+
+          <!-- Convert Button -->
+          <button class="btn-primary" id="convertBtn" type="button" style="width:100%; padding: 13px 20px; font-size: 15px;">
+            Convert to Sendable MP4
+          </button>
+
+          <!-- Progress -->
+          <div class="progress-box hidden" id="progressBox">
+            <div class="progress-top">
+              <span id="progressPhase">Analyzing frames…</span>
+              <span id="progressPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <!-- Error / Warn -->
+          <div class="err-callout hidden" id="errorBox" role="alert"></div>
+          <div class="warn-callout hidden" id="warnBox">
+            <span id="warnText"></span>
+            <button class="btn-secondary" id="warnShrinkBtn" type="button" style="padding:5px 10px; font-size:12px;">Shrink</button>
+          </div>
+
+          <!-- Result -->
+          <div class="result-box hidden" id="resultBox">
+            <div class="result-head">
+              <span class="result-title" id="resultTitle">Ready to send</span>
+              <span class="result-delta" id="resultDelta">—</span>
+            </div>
+            <div class="result-meta" id="resultMeta">—</div>
+            <div class="result-actions">
+              <button class="btn-primary" id="downloadBtn" type="button">Download</button>
+              <button class="btn-secondary hidden" id="shareBtn" type="button">Share</button>
+              <button class="btn-secondary" id="copySpecBtn" type="button">Copy Info</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="compat-strip">
+        <span class="compat-item">● H.264 Baseline · yuv420p</span>
+        <span class="compat-item">● Faststart moov-first MP4</span>
+        <span class="compat-item">● Even-pixel scaling</span>
+        <span class="compat-item">● Adaptive GIF89a palette</span>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="signature">
+        <span>made with</span>
+        <svg class="heart-icon" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-label="love">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <span>by</span>
+        <span class="sig-handle">insaf0902</span>
+      </div>
+      <div>Whyif · Auto-detect GIF ↔ MP4 · Ready for WhatsApp, Instagram &amp; Messenger</div>
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       1. UTILITIES & BINARY HELPERS
+       ============================================================ */
+    const $ = id => document.getElementById(id);
+    const nativeBridge = window.WhyifAndroid || null; // present only inside the Android app
+
+    const formatBytes = b => {
+      if (!Number.isFinite(b) || b <= 0) return '0 B';
+      if (b < 1024) return b + ' B';
+      if (b < 1024 * 1024) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB';
+      return (b / (1024 * 1024)).toFixed(2) + ' MB';
+    };
+
+    const evenDim = (n, min = 2) => {
+      const v = Math.max(min, Math.round(n));
+      return v % 2 === 0 ? v : (v > min ? v - 1 : v + 1);
+    };
+
+    const cleanStem = name =>
+      (name || 'whyif-media').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^[-_.]+|[-_.]+$/g, '').slice(0, 48) || 'whyif-media';
+
+    const concatBytes = arr => {
+      let len = 0;
+      for (const a of arr) len += a.length;
+      const out = new Uint8Array(len);
+      let off = 0;
+      for (const a of arr) { out.set(a, off); off += a.length; }
+      return out;
+    };
+
+    const u32be = v => new Uint8Array([(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]);
+    const u16be = v => new Uint8Array([(v >>> 8) & 255, v & 255]);
+    const ascii = s => { const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+    const nextTick = () => new Promise(r => setTimeout(r, 0));
+
+    function readAscii(bytes, start, len) {
+      let s = '';
+      for (let i = 0; i < len && start + i < bytes.length; i++) s += String.fromCharCode(bytes[start + i]);
+      return s;
+    }
+
+    /* ============================================================
+       2. MAGIC-BYTE AUTO-DETECTION
+       ============================================================ */
+    async function detectFileFormat(file) {
+      const buf = await file.slice(0, 32).arrayBuffer();
+      const b = new Uint8Array(buf);
+      const sig6 = readAscii(b, 0, 6);
+      if (sig6 === 'GIF87a' || sig6 === 'GIF89a') {
+        return { kind: 'gif', target: 'mp4', container: 'GIF', signature: sig6 };
+      }
+      if (b.length >= 12 && readAscii(b, 4, 4) === 'ftyp') {
+        const brand = readAscii(b, 8, 4).trim() || 'mp4';
+        return { kind: 'video', target: 'gif', container: brand.startsWith('qt') ? 'MOV' : 'MP4', signature: 'ftyp/' + brand };
+      }
+      if (b.length >= 4 && b[0] === 0x1A && b[1] === 0x45 && b[2] === 0xDF && b[3] === 0xA3) {
+        return { kind: 'video', target: 'gif', container: 'WebM', signature: 'EBML/WebM' };
+      }
+      if (b.length >= 12 && readAscii(b, 0, 4) === 'RIFF' && readAscii(b, 8, 4) === 'AVI ') {
+        return { kind: 'video', target: 'gif', container: 'AVI', signature: 'RIFF/AVI' };
+      }
+      const ext = (file.name || '').split('.').pop().toLowerCase();
+      if (ext === 'gif' || file.type === 'image/gif') {
+        return { kind: 'gif', target: 'mp4', container: 'GIF', signature: 'MIME/gif' };
+      }
+      if (['mp4', 'm4v', 'mov', 'webm', 'mkv', 'avi', '3gp'].includes(ext) || (file.type || '').startsWith('video/')) {
+        return { kind: 'video', target: 'gif', container: ext.toUpperCase() || 'VIDEO', signature: 'ext/' + (ext || 'vid') };
+      }
+      throw new Error('Unsupported file type. Please drop a GIF or MP4/video file.');
+    }
+
+    /* ============================================================
+       3. PURE-JS GIF87a/89a DECODER (full LZW + disposal + alpha)
+       ============================================================ */
+    function lzwDecode(minCodeSize, data, pixelCount) {
+      const clearCode = 1 << minCodeSize;
+      const eoiCode = clearCode + 1;
+      let codeSize = minCodeSize + 1;
+      let codeMask = (1 << codeSize) - 1;
+      let nextCode = eoiCode + 1;
+      let prevCode = -1;
+
+      const prefix = new Int32Array(4096);
+      const suffix = new Uint8Array(4096);
+      const stack = new Uint8Array(4096);
+      for (let i = 0; i < clearCode; i++) { prefix[i] = -1; suffix[i] = i; }
+
+      const out = new Uint8Array(pixelCount);
+      let outPos = 0;
+      let bitBuf = 0;
+      let bitCount = 0;
+      let dataPos = 0;
+      let firstChar = 0;
+
+      const readCode = () => {
+        while (bitCount < codeSize) {
+          if (dataPos >= data.length) return -1;
+          bitBuf |= data[dataPos++] << bitCount;
+          bitCount += 8;
+        }
+        const code = bitBuf & codeMask;
+        bitBuf >>>= codeSize;
+        bitCount -= codeSize;
+        return code;
+      };
+
+      while (outPos < pixelCount) {
+        const code = readCode();
+        if (code === -1 || code === eoiCode) break;
+        if (code === clearCode) {
+          codeSize = minCodeSize + 1;
+          codeMask = (1 << codeSize) - 1;
+          nextCode = eoiCode + 1;
+          prevCode = -1;
+          continue;
+        }
+        let sp = 0;
+        let c = code;
+        if (prevCode === -1) {
+          out[outPos++] = suffix[c];
+          firstChar = suffix[c];
+          prevCode = c;
+          continue;
+        }
+        if (c === nextCode) {
+          stack[sp++] = firstChar;
+          c = prevCode;
+        } else if (c > nextCode) {
+          break;
+        }
+        while (c >= clearCode && sp < 4095) {
+          stack[sp++] = suffix[c];
+          c = prefix[c];
+        }
+        firstChar = suffix[c];
+        stack[sp++] = firstChar;
+        while (sp > 0 && outPos < pixelCount) out[outPos++] = stack[--sp];
+
+        if (nextCode < 4096) {
+          prefix[nextCode] = prevCode;
+          suffix[nextCode] = firstChar;
+          nextCode++;
+          if (nextCode > codeMask && codeSize < 12) {
+            codeSize++;
+            codeMask = (1 << codeSize) - 1;
+          }
+        }
+        prevCode = code;
+      }
+      return out;
+    }
+
+    // Parses structure only. Pixels are decoded one frame at a time by createGifPlayer(),
+    // so a long GIF never holds every full RGBA frame in memory (that killed phones).
+    function parseGif(bytes) {
+      let p = 0;
+      const sig = readAscii(bytes, p, 6); p += 6;
+      if (sig !== 'GIF87a' && sig !== 'GIF89a') throw new Error('This file is not a valid GIF.');
+
+      let width = bytes[p] | (bytes[p + 1] << 8);
+      let height = bytes[p + 2] | (bytes[p + 3] << 8);
+      const packed = bytes[p + 4];
+      p += 7; // skip bg index & pixel aspect
+
+      let gct = null;
+      if (packed & 0x80) {
+        const gctSize = 1 << ((packed & 0x07) + 1);
+        gct = bytes.subarray(p, p + gctSize * 3);
+        p += gctSize * 3;
+      }
+
+      const skipSubBlocks = () => {
+        while (p < bytes.length) {
+          const sz = bytes[p++];
+          if (sz === 0) break;
+          p += sz;
+        }
+      };
+
+      const frames = [];
+      const freshGce = () => ({ delayMs: 100, disposal: 0, transIndex: -1 });
+      let gce = freshGce();
+
+      while (p < bytes.length) {
+        const sep = bytes[p++];
+        if (sep === 0x3B) break; // trailer
+        if (sep === 0x21) { // extension
+          const label = bytes[p++];
+          if (label === 0xF9) { // Graphic Control Extension
+            const flags = bytes[p + 1];
+            const delayCs = bytes[p + 2] | (bytes[p + 3] << 8);
+            gce = {
+              disposal: (flags >> 2) & 0x07,
+              delayMs: delayCs < 2 ? 100 : delayCs * 10,
+              transIndex: (flags & 0x01) ? bytes[p + 4] : -1
+            };
+          }
+          skipSubBlocks();
+        } else if (sep === 0x2C) { // Image descriptor
+          if (p + 9 >= bytes.length) break; // truncated file: keep what we have
+          const f = {
+            left: bytes[p] | (bytes[p + 1] << 8),
+            top: bytes[p + 2] | (bytes[p + 3] << 8),
+            w: bytes[p + 4] | (bytes[p + 5] << 8),
+            h: bytes[p + 6] | (bytes[p + 7] << 8),
+            interlaced: (bytes[p + 8] & 0x40) !== 0,
+            ct: gct,
+            ...gce
+          };
+          const ipacked = bytes[p + 8];
+          p += 9;
+          if (ipacked & 0x80) {
+            const lctSize = 1 << ((ipacked & 0x07) + 1);
+            f.ct = bytes.subarray(p, p + lctSize * 3);
+            p += lctSize * 3;
+          }
+          f.minCodeSize = bytes[p++];
+          f.dataPos = p;
+          skipSubBlocks();
+          if (f.minCodeSize >= 1 && f.minCodeSize <= 11) frames.push(f);
+          gce = freshGce();
+        }
+      }
+
+      if (!frames.length) throw new Error('Could not decode any frames from this GIF.');
+      if (!width || !height) {
+        width = Math.max(1, ...frames.map(f => f.left + f.w));
+        height = Math.max(1, ...frames.map(f => f.top + f.h));
+      }
+      const totalMs = frames.reduce((s, f) => s + f.delayMs, 0);
+      return { bytes, width, height, frames, totalMs, signature: sig };
+    }
+
+    // Returns next(): composites the following frame and returns the shared RGBA buffer
+    // (valid until the next call). Wraps back to frame 0 after the last one.
+    function createGifPlayer(gif) {
+      const { bytes, width, height, frames } = gif;
+      const rgba = new Uint8ClampedArray(width * height * 4);
+      let index = 0;
+      let undo = null; // how to dispose of the frame drawn last
+
+      const readData = pos => {
+        const chunks = [];
+        while (pos < bytes.length) {
+          const sz = bytes[pos++];
+          if (sz === 0) break;
+          chunks.push(bytes.subarray(pos, pos + sz));
+          pos += sz;
+        }
+        return concatBytes(chunks);
+      };
+
+      const PASS_START = [0, 4, 2, 1];
+      const PASS_STEP = [8, 8, 4, 2];
+
+      return function next() {
+        if (index === 0) { rgba.fill(0); undo = null; }
+        if (undo) { undo(); undo = null; }
+
+        const f = frames[index];
+        const indices = lzwDecode(f.minCodeSize, readData(f.dataPos), f.w * f.h);
+        if (f.disposal === 3) {
+          const snap = rgba.slice();
+          undo = () => rgba.set(snap);
+        } else if (f.disposal === 2) {
+          undo = () => {
+            const x0 = Math.min(width, f.left), x1 = Math.min(width, f.left + f.w);
+            const y1 = Math.min(height, f.top + f.h);
+            for (let y = f.top; y < y1; y++) rgba.fill(0, (y * width + x0) * 4, (y * width + x1) * 4);
+          };
+        }
+
+        const ct = f.ct;
+        const cols = Math.min(f.w, width - f.left);
+        const paintRow = (dy, sy) => {
+          const cy = f.top + dy;
+          if (cy >= height || !ct) return;
+          let di = (cy * width + f.left) * 4;
+          let si = sy * f.w;
+          for (let x = 0; x < cols; x++, di += 4, si++) {
+            const idx = indices[si];
+            if (idx === f.transIndex) continue;
+            const c = idx * 3;
+            if (c + 2 >= ct.length) continue;
+            rgba[di] = ct[c]; rgba[di + 1] = ct[c + 1]; rgba[di + 2] = ct[c + 2]; rgba[di + 3] = 255;
+          }
+        };
+        if (f.interlaced) {
+          let srcRow = 0;
+          for (let pass = 0; pass < 4; pass++) {
+            for (let y = PASS_START[pass]; y < f.h; y += PASS_STEP[pass]) paintRow(y, srcRow++);
+          }
+        } else {
+          for (let y = 0; y < f.h; y++) paintRow(y, y);
+        }
+        index = (index + 1) % frames.length;
+        return rgba;
+      };
+    }
+
+    /* ============================================================
+       4. PURE-JS GIF89a ENCODER (Median-Cut + Dither + LZW)
+       ============================================================ */
+    function buildMedianCutPalette(samples, maxColors) {
+      let boxes = [samples];
+      while (boxes.length < maxColors) {
+        let bestIdx = -1;
+        let bestScore = -1;
+        let splitCh = 0;
+        for (let i = 0; i < boxes.length; i++) {
+          const bx = boxes[i];
+          if (bx.length < 2) continue;
+          let rMin = 255, rMax = 0, gMin = 255, gMax = 0, bMin = 255, bMax = 0;
+          for (let j = 0; j < bx.length; j++) {
+            const p = bx[j];
+            if (p[0] < rMin) rMin = p[0]; if (p[0] > rMax) rMax = p[0];
+            if (p[1] < gMin) gMin = p[1]; if (p[1] > gMax) gMax = p[1];
+            if (p[2] < bMin) bMin = p[2]; if (p[2] > bMax) bMax = p[2];
+          }
+          const rr = rMax - rMin, gr = gMax - gMin, br = bMax - bMin;
+          const maxR = Math.max(rr, gr, br);
+          if (maxR > bestScore) {
+            bestScore = maxR;
+            bestIdx = i;
+            splitCh = maxR === rr ? 0 : (maxR === gr ? 1 : 2);
+          }
+        }
+        if (bestIdx === -1 || bestScore === 0) break;
+        const bx = boxes[bestIdx];
+        bx.sort((a, b) => a[splitCh] - b[splitCh]);
+        const mid = bx.length >> 1;
+        boxes.splice(bestIdx, 1, bx.slice(0, mid), bx.slice(mid));
+      }
+      const palette = [];
+      for (const bx of boxes) {
+        let r = 0, g = 0, b = 0;
+        for (let j = 0; j < bx.length; j++) { r += bx[j][0]; g += bx[j][1]; b += bx[j][2]; }
+        const n = bx.length || 1;
+        palette.push([Math.round(r / n), Math.round(g / n), Math.round(b / n)]);
+      }
+      // Pad to power of 2
+      let pow = 2;
+      while (pow < palette.length) pow <<= 1;
+      pow = Math.min(256, Math.max(2, pow));
+      while (palette.length < pow) palette.push([0, 0, 0]);
+      return palette;
+    }
+
+    let lzwTable = null;
+    function lzwEncode(indices, minCodeSize) {
+      const clearCode = 1 << minCodeSize;
+      const eoiCode = clearCode + 1;
+      let codeSize = minCodeSize + 1;
+      let nextCode = eoiCode + 1;
+      const maxCode = 4096;
+      if (!lzwTable) lzwTable = new Int32Array(1 << 20).fill(-1); // (prefix<<8 | byte) -> code, reused
+      const table = lzwTable;
+      const usedKeys = [];
+
+      const resetTable = () => {
+        for (let i = 0; i < usedKeys.length; i++) table[usedKeys[i]] = -1;
+        usedKeys.length = 0;
+        codeSize = minCodeSize + 1;
+        nextCode = eoiCode + 1;
+      };
+
+      let bytesOut = new Uint8Array(Math.max(1024, indices.length >> 1));
+      let outLen = 0;
+      const pushByte = b => {
+        if (outLen === bytesOut.length) { const g = new Uint8Array(outLen * 2); g.set(bytesOut); bytesOut = g; }
+        bytesOut[outLen++] = b;
+      };
+      let bitBuf = 0;
+      let bitLen = 0;
+      const writeCode = code => {
+        bitBuf |= code << bitLen;
+        bitLen += codeSize;
+        while (bitLen >= 8) {
+          pushByte(bitBuf & 0xFF);
+          bitBuf >>>= 8;
+          bitLen -= 8;
+        }
+      };
+
+      writeCode(clearCode);
+      let prefix = indices[0];
+      for (let i = 1; i < indices.length; i++) {
+        const k = indices[i];
+        const key = (prefix << 8) | k;
+        const found = table[key];
+        if (found !== -1) {
+          prefix = found;
+        } else {
+          writeCode(prefix);
+          if (nextCode < maxCode) {
+            table[key] = nextCode++;
+            usedKeys.push(key);
+            if (nextCode > (1 << codeSize) && codeSize < 12) codeSize++;
+          } else {
+            writeCode(clearCode);
+            resetTable();
+          }
+          prefix = k;
+        }
+      }
+      writeCode(prefix);
+      writeCode(eoiCode);
+      if (bitLen > 0) pushByte(bitBuf & 0xFF);
+      resetTable(); // leave the shared table clean for the next frame
+
+      // Pack into sub-blocks of max 255 bytes
+      const packed = new Uint8Array(1 + outLen + Math.ceil(outLen / 255) + 1);
+      let w = 0;
+      packed[w++] = minCodeSize;
+      for (let i = 0; i < outLen; i += 255) {
+        const n = Math.min(255, outLen - i);
+        packed[w++] = n;
+        packed.set(bytesOut.subarray(i, i + n), w);
+        w += n;
+      }
+      return packed; // final byte is already the 0 terminator
+    }
+
+    // source: { count, delayMs, get(i) -> RGBA (sync or async) }. Frames are pulled one by one and
+    // only their compressed bytes are kept.
+    async function encodeGifFrames(source, width, height, opts, onProgress) {
+      const colors = Math.min(256, Math.max(16, opts.colors || 128));
+      const dither = !!opts.dither;
+      const loopMode = opts.loopMode || 'infinite';
+
+      // Sample pixels across up to 8 frames for a cohesive shared palette
+      const samples = [];
+      const nSample = Math.min(8, source.count);
+      const pStride = Math.max(1, Math.floor((width * height) / 1400));
+      for (let k = 0; k < nSample; k++) {
+        const rgba = await source.get(Math.floor(k * source.count / nSample));
+        for (let i = 0; i < width * height; i += pStride) {
+          const o = i * 4;
+          samples.push([rgba[o], rgba[o + 1], rgba[o + 2]]);
+        }
+        if (onProgress) onProgress('Sampling colors…', 0.02 + 0.12 * ((k + 1) / nSample));
+      }
+      if (onProgress) onProgress('Building adaptive color palette…', 0.15);
+      await nextTick();
+
+      const palette = buildMedianCutPalette(samples, colors);
+      const palSize = palette.length;
+      const colorTableBits = Math.max(2, Math.round(Math.log2(palSize)));
+      const minCodeSize = Math.max(2, colorTableBits);
+
+      const gctBytes = new Uint8Array(palSize * 3);
+      for (let i = 0; i < palSize; i++) {
+        gctBytes[i * 3] = palette[i][0];
+        gctBytes[i * 3 + 1] = palette[i][1];
+        gctBytes[i * 3 + 2] = palette[i][2];
+      }
+
+      // Nearest-color lookup cache for speed
+      const nearestCache = new Int16Array(64 * 64 * 64).fill(-1);
+      const findNearest = (r, g, b) => {
+        const cr = r, cg = g, cb = b;
+        const key = ((cr >> 2) << 12) | ((cg >> 2) << 6) | (cb >> 2);
+        const cached = nearestCache[key];
+        if (cached !== -1) return cached;
+        let best = 0, bestD = 1e9;
+        for (let i = 0; i < palSize; i++) {
+          const pr = palette[i][0], pg = palette[i][1], pb = palette[i][2];
+          const dr = cr - pr, dg = cg - pg, db = cb - pb;
+          const d = dr * dr * 2 + dg * dg * 4 + db * db;
+          if (d < bestD) { bestD = d; best = i; if (d === 0) break; }
+        }
+        nearestCache[key] = best;
+        return best;
+      };
+
+      const clamp8 = v => (v < 0 ? 0 : (v > 255 ? 255 : v));
+      const chunks = [];
+      // Header + Logical Screen Descriptor
+      chunks.push(ascii('GIF89a'));
+      chunks.push(new Uint8Array([
+        width & 0xFF, (width >> 8) & 0xFF,
+        height & 0xFF, (height >> 8) & 0xFF,
+        0xF0 | (colorTableBits - 1),
+        0, 0
+      ]));
+      chunks.push(gctBytes);
+
+      // Netscape 2.0 looping extension (0 = infinite loop)
+      if (loopMode !== 'once') {
+        chunks.push(new Uint8Array([0x21, 0xFF, 0x0B]));
+        chunks.push(ascii('NETSCAPE2.0'));
+        chunks.push(new Uint8Array([0x03, 0x01, 0x00, 0x00, 0x00]));
+      }
+
+      const work = new Float32Array(width * height * 3);
+      const idxBuf = new Uint8Array(width * height);
+      const encodedFrames = [];
+      for (let f = 0; f < source.count; f++) {
+        const rgba = await source.get(f);
+
+        if (dither) {
+          for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
+            work[j] = rgba[i]; work[j + 1] = rgba[i + 1]; work[j + 2] = rgba[i + 2];
+          }
+          for (let y = 0; y < height; y++) {
+            for (let x = 0; x < width; x++) {
+              const pi = y * width + x;
+              const j = pi * 3;
+              const or = clamp8(work[j]), og = clamp8(work[j + 1]), ob = clamp8(work[j + 2]);
+              const ci = findNearest(or, og, ob);
+              idxBuf[pi] = ci;
+              const er = or - palette[ci][0];
+              const eg = og - palette[ci][1];
+              const eb = ob - palette[ci][2];
+              if (x + 1 < width) {
+                work[j + 3] += er * 0.4375; work[j + 4] += eg * 0.4375; work[j + 5] += eb * 0.4375;
+              }
+              if (y + 1 < height) {
+                const row = j + width * 3;
+                if (x > 0) {
+                  work[row - 3] += er * 0.1875; work[row - 2] += eg * 0.1875; work[row - 1] += eb * 0.1875;
+                }
+                work[row] += er * 0.3125; work[row + 1] += eg * 0.3125; work[row + 2] += eb * 0.3125;
+                if (x + 1 < width) {
+                  work[row + 3] += er * 0.0625; work[row + 4] += eg * 0.0625; work[row + 5] += eb * 0.0625;
+                }
+              }
+            }
+          }
+        } else {
+          for (let i = 0, pi = 0; pi < width * height; i += 4, pi++) {
+            idxBuf[pi] = findNearest(rgba[i], rgba[i + 1], rgba[i + 2]);
+          }
+        }
+
+        encodedFrames.push(lzwEncode(idxBuf, minCodeSize));
+        if (onProgress) onProgress(`Encoding GIF frame ${f + 1}/${source.count}…`, 0.15 + 0.83 * ((f + 1) / source.count));
+        await nextTick();
+      }
+
+      // Every frame is self-contained, so boomerang just replays compressed frames backwards.
+      const order = encodedFrames.map((_, i) => i);
+      if (loopMode === 'boomerang') for (let i = encodedFrames.length - 2; i >= 1; i--) order.push(i);
+
+      // GIF delays are whole centiseconds: spread the rounding so playback speed stays true.
+      let spentCs = 0;
+      order.forEach((fi, k) => {
+        const delayCs = Math.max(2, Math.round((k + 1) * source.delayMs / 10) - spentCs);
+        spentCs += delayCs;
+        chunks.push(new Uint8Array([
+          0x21, 0xF9, 0x04, 0x04, delayCs & 0xFF, (delayCs >> 8) & 0xFF, 0x00, 0x00, // GCE
+          0x2C, 0, 0, 0, 0,                                                         // image descriptor
+          width & 0xFF, (width >> 8) & 0xFF,
+          height & 0xFF, (height >> 8) & 0xFF,
+          0x00
+        ]));
+        chunks.push(encodedFrames[fi]);
+      });
+
+      chunks.push(new Uint8Array([0x3B])); // trailer
+      return { bytes: concatBytes(chunks), frameCount: order.length, totalMs: spentCs * 10, colorCount: palSize };
+    }
+
+    /* ============================================================
+       5. PURE-JS FASTSTART MP4 MUXER + H.264 I_PCM + WEBCODECS
+       ============================================================ */
+    function mp4Box(type, ...parts) {
+      const payload = concatBytes(parts);
+      return concatBytes([u32be(payload.length + 8), ascii(type), payload]);
+    }
+    function mp4FullBox(type, version, flags, ...parts) {
+      const vf = new Uint8Array([version, (flags >>> 16) & 255, (flags >>> 8) & 255, flags & 255]);
+      return mp4Box(type, vf, ...parts);
+    }
+
+    function muxFaststartMP4(width, height, avcCBytes, samplePayloads, durationsMs, keyframeFlags) {
+      const timescale = 1000;
+      const durs = durationsMs.map(d => Math.max(10, Math.round(d)));
+      const totalDur = durs.reduce((a, b) => a + b, 0);
+
+      const mdatPayload = concatBytes(samplePayloads);
+      const mdat = mp4Box('mdat', mdatPayload);
+      const sampleSizes = samplePayloads.map(c => c.length);
+
+      const sttsEntries = [];
+      for (const d of durs) {
+        if (sttsEntries.length && sttsEntries[sttsEntries.length - 1][1] === d) sttsEntries[sttsEntries.length - 1][0]++;
+        else sttsEntries.push([1, d]);
+      }
+      const sttsParts = [u32be(sttsEntries.length)];
+      for (const [cnt, delta] of sttsEntries) sttsParts.push(u32be(cnt), u32be(delta));
+
+      const syncIndices = [];
+      for (let i = 0; i < samplePayloads.length; i++) {
+        if (!keyframeFlags || keyframeFlags[i]) syncIndices.push(i + 1);
+      }
+      if (!syncIndices.length) syncIndices.push(1);
+      const stssParts = [u32be(syncIndices.length), ...syncIndices.map(u32be)];
+
+      const stszParts = [u32be(0), u32be(samplePayloads.length), ...sampleSizes.map(u32be)];
+
+      const ftyp = mp4Box('ftyp', ascii('isom'), u32be(0x200), ascii('isom'), ascii('iso2'), ascii('avc1'), ascii('mp41'));
+      const avcC = mp4Box('avcC', avcCBytes);
+      const avc1 = mp4Box('avc1',
+        new Uint8Array(6), u16be(1),
+        new Uint8Array(16),
+        u16be(width), u16be(height),
+        u32be(0x00480000), u32be(0x00480000),
+        u32be(0), u16be(1),
+        new Uint8Array(32),
+        u16be(0x0018), u16be(0xFFFF),
+        avcC
+      );
+
+      const identity = concatBytes([
+        u32be(0x00010000), u32be(0), u32be(0),
+        u32be(0), u32be(0x00010000), u32be(0),
+        u32be(0), u32be(0), u32be(0x40000000),
+      ]);
+
+      const buildMoov = baseOff => {
+        const stcoParts = [u32be(samplePayloads.length)];
+        let cur = baseOff;
+        for (const sz of sampleSizes) { stcoParts.push(u32be(cur)); cur += sz; }
+
+        const stbl = mp4Box('stbl',
+          mp4FullBox('stsd', 0, 0, u32be(1), avc1),
+          mp4FullBox('stts', 0, 0, ...sttsParts),
+          mp4FullBox('stss', 0, 0, ...stssParts),
+          mp4FullBox('stsc', 0, 0, u32be(1), u32be(1), u32be(1), u32be(1)),
+          mp4FullBox('stsz', 0, 0, ...stszParts),
+          mp4FullBox('stco', 0, 0, ...stcoParts)
+        );
+        const dinf = mp4Box('dinf', mp4FullBox('dref', 0, 0, u32be(1), mp4FullBox('url ', 0, 1)));
+        const minf = mp4Box('minf', mp4FullBox('vmhd', 0, 1, new Uint8Array(8)), dinf, stbl);
+        const mdhd = mp4FullBox('mdhd', 0, 0, u32be(0), u32be(0), u32be(timescale), u32be(totalDur), u16be(0x55C4), u16be(0));
+        const hdlr = mp4FullBox('hdlr', 0, 0, u32be(0), ascii('vide'), new Uint8Array(12), ascii('Whyif Video\0'));
+        const mdia = mp4Box('mdia', mdhd, hdlr, minf);
+        const tkhd = mp4FullBox('tkhd', 0, 3, u32be(0), u32be(0), u32be(1), u32be(0), u32be(totalDur),
+          new Uint8Array(8), u16be(0), u16be(0), u16be(0), u16be(0), identity,
+          u32be(width << 16), u32be(height << 16));
+        const trak = mp4Box('trak', tkhd, mdia);
+        const mvhd = mp4FullBox('mvhd', 0, 0, u32be(0), u32be(0), u32be(timescale), u32be(totalDur),
+          u32be(0x00010000), u16be(0x0100), new Uint8Array(10), identity,
+          new Uint8Array(24), u32be(2));
+        return mp4Box('moov', mvhd, trak);
+      };
+
+      // Two-pass so moov precedes mdat (true faststart for instant WhatsApp/IG/Messenger streaming)
+      const dummyMoov = buildMoov(0);
+      const realMoov = buildMoov(ftyp.length + dummyMoov.length + 8);
+      return concatBytes([ftyp, realMoov, mdat]);
+    }
+
+    /* ---- BitWriter & Pure-JS H.264 Constrained Baseline I_PCM ---- */
+    const CANCELLED = new Error('cancelled');
+
+    class BitWriter {
+      constructor() { this.bytes = []; this.cur = 0; this.bits = 0; }
+      u(val, n) {
+        for (let i = n - 1; i >= 0; i--) {
+          this.cur = (this.cur << 1) | ((val >>> i) & 1);
+          this.bits++;
+          if (this.bits === 8) { this.bytes.push(this.cur); this.cur = 0; this.bits = 0; }
+        }
+      }
+      ue(val) {
+        const code = val + 1;
+        let len = 0, t = code;
+        while (t > 0) { len++; t >>>= 1; }
+        for (let i = 0; i < len - 1; i++) this.u(0, 1);
+        this.u(code, len);
+      }
+      se(val) { this.ue(val <= 0 ? -2 * val : 2 * val - 1); }
+      alignZero() { while (this.bits !== 0) this.u(0, 1); }
+      rawByte(b) { this.bytes.push(b & 0xFF); }
+      rbspTrailing() { this.u(1, 1); this.alignZero(); }
+      toNalu() {
+        const rbsp = new Uint8Array(this.bytes);
+        const out = [rbsp[0]];
+        let zeros = 0;
+        for (let i = 1; i < rbsp.length; i++) {
+          const b = rbsp[i];
+          if (zeros === 2 && b <= 3) { out.push(3); zeros = 0; }
+          out.push(b);
+          zeros = b === 0 ? zeros + 1 : 0;
+        }
+        return new Uint8Array(out);
+      }
+    }
+
+    function buildAvcSps(width, height, fps = 12) {
+      const mbW = Math.ceil(width / 16);
+      const mbH = Math.ceil(height / 16);
+      const cropR = (mbW * 16 - width) / 2;
+      const cropB = (mbH * 16 - height) / 2;
+      const bw = new BitWriter();
+      bw.u(0, 1); bw.u(3, 2); bw.u(7, 5);
+      bw.u(66, 8); bw.u(0xC0, 8); bw.u(mbW * mbH <= 3600 ? 31 : (mbW * mbH <= 8192 ? 40 : 51), 8); // Constrained Baseline
+      bw.ue(0); bw.ue(0); bw.ue(2); bw.ue(1);
+      bw.u(0, 1); bw.ue(mbW - 1); bw.ue(mbH - 1);
+      bw.u(1, 1); bw.u(1, 1);
+      if (cropR > 0 || cropB > 0) {
+        bw.u(1, 1); bw.ue(0); bw.ue(cropR); bw.ue(0); bw.ue(cropB);
+      } else {
+        bw.u(0, 1);
+      }
+      bw.u(1, 1); bw.u(0, 1); bw.u(0, 1);
+      bw.u(1, 1); bw.u(5, 3); bw.u(0, 1);
+      bw.u(1, 1); bw.u(6, 8); bw.u(6, 8); bw.u(6, 8);
+      bw.u(0, 1);
+      bw.u(1, 1); bw.u(1, 32); bw.u(Math.max(2, Math.round(fps * 2)), 32); bw.u(0, 1);
+      bw.u(0, 1); bw.u(0, 1); bw.u(0, 1); bw.u(0, 1);
+      bw.rbspTrailing();
+      return bw.toNalu();
+    }
+
+    function buildAvcPps() {
+      const bw = new BitWriter();
+      bw.u(0, 1); bw.u(3, 2); bw.u(8, 5);
+      bw.ue(0); bw.ue(0); bw.u(0, 1); bw.u(0, 1);
+      bw.ue(0); bw.ue(0); bw.ue(0);
+      bw.u(0, 1); bw.u(0, 2);
+      bw.se(0); bw.se(0); bw.se(0);
+      bw.u(0, 1); bw.u(0, 1); bw.u(0, 1);
+      bw.rbspTrailing();
+      return bw.toNalu();
+    }
+
+    function encodeAvcIpcmFrame(rgba, width, height, idrId) {
+      const mbW = Math.ceil(width / 16);
+      const mbH = Math.ceil(height / 16);
+      const cw = mbW * 16;
+      const ch = mbH * 16;
+      const cw2 = cw >> 1;
+      const ch2 = ch >> 1;
+      const Y = new Uint8Array(cw * ch);
+      const U = new Uint8Array(cw2 * ch2);
+      const V = new Uint8Array(cw2 * ch2);
+
+      // Luma BT.601 limited range
+      for (let y = 0; y < ch; y++) {
+        const sy = Math.min(y, height - 1);
+        const sRow = sy * width;
+        const dRow = y * cw;
+        for (let x = 0; x < cw; x++) {
+          const sx = Math.min(x, width - 1);
+          const i = (sRow + sx) * 4;
+          const l = ((66 * rgba[i] + 129 * rgba[i + 1] + 25 * rgba[i + 2] + 128) >> 8) + 16;
+          Y[dRow + x] = l < 16 ? 16 : (l > 235 ? 235 : l);
+        }
+      }
+      // 2x2 averaged Chroma BT.601 limited range
+      for (let y = 0; y < ch2; y++) {
+        const y0 = Math.min(y * 2, height - 1);
+        const y1 = Math.min(y * 2 + 1, height - 1);
+        for (let x = 0; x < cw2; x++) {
+          const x0 = Math.min(x * 2, width - 1);
+          const x1 = Math.min(x * 2 + 1, width - 1);
+          const i00 = (y0 * width + x0) * 4;
+          const i01 = (y0 * width + x1) * 4;
+          const i10 = (y1 * width + x0) * 4;
+          const i11 = (y1 * width + x1) * 4;
+          const r = (rgba[i00] + rgba[i01] + rgba[i10] + rgba[i11]) >> 2;
+          const g = (rgba[i00 + 1] + rgba[i01 + 1] + rgba[i10 + 1] + rgba[i11 + 1]) >> 2;
+          const b = (rgba[i00 + 2] + rgba[i01 + 2] + rgba[i10 + 2] + rgba[i11 + 2]) >> 2;
+          const cb = ((-38 * r - 74 * g + 112 * b + 128) >> 8) + 128;
+          const cr = ((112 * r - 94 * g - 18 * b + 128) >> 8) + 128;
+          const idx = y * cw2 + x;
+          U[idx] = cb < 16 ? 16 : (cb > 240 ? 240 : cb);
+          V[idx] = cr < 16 ? 16 : (cr > 240 ? 240 : cr);
+        }
+      }
+
+      const bw = new BitWriter();
+      bw.u(0, 1); bw.u(3, 2); bw.u(5, 5);
+      bw.ue(0); bw.ue(7); bw.ue(0);
+      bw.u(0, 4); bw.ue(idrId & 0xFFFF);
+      bw.u(0, 1); bw.u(0, 1); bw.se(0);
+
+      for (let mby = 0; mby < mbH; mby++) {
+        for (let mbx = 0; mbx < mbW; mbx++) {
+          bw.ue(25); // I_PCM
+          bw.alignZero();
+          const y0 = mby * 16, x0 = mbx * 16;
+          for (let r = 0; r < 16; r++) {
+            const row = (y0 + r) * cw + x0;
+            for (let c = 0; c < 16; c++) bw.rawByte(Y[row + c]);
+          }
+          const cy0 = mby * 8, cx0 = mbx * 8;
+          for (let r = 0; r < 8; r++) {
+            const row = (cy0 + r) * cw2 + cx0;
+            for (let c = 0; c < 8; c++) bw.rawByte(U[row + c]);
+          }
+          for (let r = 0; r < 8; r++) {
+            const row = (cy0 + r) * cw2 + cx0;
+            for (let c = 0; c < 8; c++) bw.rawByte(V[row + c]);
+          }
+        }
+      }
+      bw.rbspTrailing();
+      const nalu = bw.toNalu();
+      return concatBytes([u32be(nalu.length), nalu]);
+    }
+
+    function splitAnnexBNalus(buf) {
+      const nalus = [];
+      let i = 0;
+      const findStart = pos => {
+        for (let j = pos; j < buf.length - 3; j++) {
+          if (buf[j] === 0 && buf[j + 1] === 0) {
+            if (buf[j + 2] === 1) return [j, 3];
+            if (j < buf.length - 3 && buf[j + 2] === 0 && buf[j + 3] === 1) return [j, 4];
+          }
+        }
+        return [-1, 0];
+      };
+      let [s, sl] = findStart(0);
+      while (s !== -1) {
+        const next = findStart(s + sl);
+        const end = next[0] === -1 ? buf.length : next[0];
+        if (end > s + sl) nalus.push(buf.subarray(s + sl, end));
+        s = next[0]; sl = next[1];
+      }
+      return nalus;
+    }
+
+    // nextCanvas(i) draws and returns the canvas for output frame i (called in order).
+    async function tryEncodeWebCodecsMP4(nextCanvas, width, height, durationsMs, quality, onProgress) {
+      const frameCount = durationsMs.length;
+      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+
+      const codecsToTry = ['avc1.42E01F', 'avc1.42001F', 'avc1.4D001F', 'avc1.42E028', 'avc1.42E033'];
+      const avgDurMs = durationsMs.reduce((a, b) => a + b, 0) / Math.max(1, durationsMs.length);
+      const fps = Math.max(1, Math.min(60, Math.round(1000 / Math.max(16, avgDurMs))));
+      const bpp = quality === 'compact' ? 0.08 : (quality === 'crisp' ? 0.24 : 0.14);
+      const bitrate = Math.max(250_000, Math.min(8_000_000, Math.round(width * height * fps * bpp)));
+
+      let chosenConfig = null;
+      for (const codec of codecsToTry) {
+        try {
+          const cfg = {
+            codec,
+            width,
+            height,
+            bitrate,
+            framerate: fps,
+            avc: { format: 'avc' },
+            latencyMode: 'quality'
+          };
+          const sup = await VideoEncoder.isConfigSupported(cfg);
+          if (sup && sup.supported) { chosenConfig = cfg; break; }
+        } catch (_) {}
+      }
+      if (!chosenConfig) {
+        for (const codec of codecsToTry) {
+          try {
+            const cfg = { codec, width, height, bitrate, framerate: fps };
+            const sup = await VideoEncoder.isConfigSupported(cfg);
+            if (sup && sup.supported) { chosenConfig = cfg; break; }
+          } catch (_) {}
+        }
+      }
+      if (!chosenConfig) return null;
+
+      const payloads = [];
+      const keyframes = [];
+      const stamps = [];
+      let avcCBytes = null;
+      let encodeError = null;
+      let spsFound = null, ppsFound = null;
+
+      const encoder = new VideoEncoder({
+        output: (chunk, meta) => {
+          const raw = new Uint8Array(chunk.byteLength);
+          chunk.copyTo(raw);
+
+          if (!avcCBytes && meta && meta.decoderConfig && meta.decoderConfig.description) {
+            const d = meta.decoderConfig.description; // ArrayBuffer or a view into one
+            avcCBytes = ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength).slice() : new Uint8Array(d).slice();
+          }
+
+          let sampleBytes = raw;
+          // If output arrived as Annex-B, convert NALs to AVCC length-prefixed. When the encoder gave
+          // us an avcC it is already length-prefixed: a 256-511 byte frame then starts 00 00 01 too
+          // and must not be mistaken for a start code.
+          if (!avcCBytes && raw.length >= 4 && raw[0] === 0 && raw[1] === 0 && (raw[2] === 1 || (raw[2] === 0 && raw[3] === 1))) {
+            const nalus = splitAnnexBNalus(raw);
+            const parts = [];
+            for (const n of nalus) {
+              const nt = n[0] & 0x1F;
+              if (nt === 7) spsFound = n;
+              else if (nt === 8) ppsFound = n;
+              else parts.push(u32be(n.length), n);
+            }
+            if (!parts.length) return;
+            sampleBytes = concatBytes(parts);
+          }
+          payloads.push(sampleBytes);
+          stamps.push(chunk.timestamp);
+          keyframes.push(chunk.type === 'key');
+        },
+        error: e => { encodeError = e; }
+      });
+
+      try {
+        encoder.configure(chosenConfig);
+        let tsUs = 0;
+        for (let i = 0; i < frameCount; i++) {
+          const durUs = Math.max(10_000, Math.round(durationsMs[i] * 1000));
+          if (encodeError) throw encodeError;
+          while (encoder.encodeQueueSize > 6) { // don't pile raw frames up in memory
+            await new Promise(r => setTimeout(r, 4));
+            if (encodeError) throw encodeError;
+          }
+          const vf = new VideoFrame(nextCanvas(i), { timestamp: tsUs, duration: durUs });
+          encoder.encode(vf, { keyFrame: i === 0 || i % (fps * 2) === 0 });
+          vf.close();
+          tsUs += durUs;
+          if (onProgress && (i % 3 === 0 || i === frameCount - 1)) {
+            onProgress(`Encoding H.264 frame ${i + 1}/${frameCount}…`, 0.25 + 0.65 * ((i + 1) / frameCount));
+            await nextTick();
+          }
+        }
+        await encoder.flush();
+        encoder.close();
+      } catch (e) {
+        try { encoder.close(); } catch (_) {}
+        if (e === CANCELLED) throw e;
+        return null;
+      }
+
+      if (encodeError || !payloads.length) return null;
+
+      if (!avcCBytes && spsFound && ppsFound) {
+        avcCBytes = concatBytes([
+          new Uint8Array([1, spsFound[1], spsFound[2], spsFound[3], 0xFF, 0xE1]),
+          u16be(spsFound.length), spsFound,
+          new Uint8Array([1]),
+          u16be(ppsFound.length), ppsFound
+        ]);
+      }
+      if (!avcCBytes) return null;
+
+      if (onProgress) onProgress('Muxing faststart MP4…', 0.94);
+      // Use encoder timestamps so timing stays right even if the encoder dropped a frame
+      const totalUs = durationsMs.reduce((a, d) => a + Math.max(10_000, Math.round(d * 1000)), 0);
+      const outDurs = stamps.map((t, i) => ((i + 1 < stamps.length ? stamps[i + 1] : totalUs) - t) / 1000);
+      const mp4 = muxFaststartMP4(width, height, avcCBytes, payloads, outDurs, keyframes);
+      return {
+        bytes: mp4,
+        engine: 'WebCodecs H.264',
+        codec: `H.264 (${chosenConfig.codec}) · yuv420p`,
+        faststart: true
+      };
+    }
+
+    async function encodeIpcmFallbackMP4(nextCanvas, uniqueCount, width, height, durationsMs, onProgress) {
+      const frameCount = durationsMs.length;
+      const estBytes = Math.ceil(width / 16) * Math.ceil(height / 16) * 384 * frameCount;
+      if (estBytes > 300e6) throw new Error('This device has no H.264 encoder and the uncompressed video would be too large. Pick a smaller Max Width or fewer loops.');
+      const avgDurMs = durationsMs.reduce((a, b) => a + b, 0) / Math.max(1, durationsMs.length);
+      const fps = Math.max(1, Math.min(60, Math.round(1000 / Math.max(16, avgDurMs))));
+      const sps = buildAvcSps(width, height, fps);
+      const pps = buildAvcPps();
+      const avcCBytes = concatBytes([
+        new Uint8Array([1, sps[1], sps[2], sps[3], 0xFF, 0xE1]),
+        u16be(sps.length), sps,
+        new Uint8Array([1]),
+        u16be(pps.length), pps
+      ]);
+
+      const payloads = [];
+      for (let i = 0; i < frameCount; i++) {
+        if (uniqueCount > 1 && i >= uniqueCount) {
+          payloads.push(payloads[i - uniqueCount]); // loops repeat identical frames
+        } else {
+          const rgba = nextCanvas(i).getContext('2d').getImageData(0, 0, width, height).data;
+          payloads.push(encodeAvcIpcmFrame(rgba, width, height, i));
+        }
+        if (onProgress && (i % 2 === 0 || i === frameCount - 1)) {
+          onProgress(`Encoding H.264 Baseline frame ${i + 1}/${frameCount}…`, 0.22 + 0.72 * ((i + 1) / frameCount));
+          await nextTick();
+        }
+      }
+      if (onProgress) onProgress('Muxing faststart MP4…', 0.96);
+      const mp4 = muxFaststartMP4(width, height, avcCBytes, payloads, durationsMs, null);
+      return {
+        bytes: mp4,
+        engine: 'Pure-JS H.264 Baseline',
+        codec: 'H.264 Baseline (I_PCM) · yuv420p',
+        faststart: true
+      };
+    }
+
+    /* ============================================================
+       6. APP STATE & PRESETS
+       ============================================================ */
+    const PRESETS = {
+      all:       { label: 'Universal safe spot', g2mWidth: 720, g2mLoop: 'auto3', g2mQual: 'balanced', m2gWidth: 480, m2gFps: 12, waCap: 16e6, msCap: 25e6 },
+      whatsapp:  { label: '≤16 MB · faststart H.264', g2mWidth: 720, g2mLoop: '1', g2mQual: 'compact', m2gWidth: 360, m2gFps: 12, waCap: 16e6, msCap: 25e6 },
+      instagram: { label: '≥3s · crisp Reels/DM', g2mWidth: 720, g2mLoop: 'auto3', g2mQual: 'crisp', m2gWidth: 480, m2gFps: 15, waCap: 16e6, msCap: 25e6 },
+      messenger: { label: '≤25 MB · Baseline MP4', g2mWidth: 720, g2mLoop: 'auto3', g2mQual: 'balanced', m2gWidth: 480, m2gFps: 12, waCap: 16e6, msCap: 25e6 },
+    };
+
+    const state = {
+      backendOnline: false,
+      backendEngine: '',
+      file: null,
+      detected: null,    // { kind, target, container, signature }
+      sourceMeta: null,  // { width, height, duration, frames, fps, hasTransparency }
+      decodedGif: null,  // cached decoded GIF for instant re-export
+      sourceUrl: null,
+      outputBlob: null,
+      outputUrl: null,
+      outputName: '',
+      outputMeta: null,
+      viewMode: 'original',
+      busy: false,
+      job: 0,            // bumped whenever the current file/conversion is abandoned
+
+      preset: 'all',
+      g2mWidth: 720,
+      g2mLoop: 'auto3',
+      g2mQual: 'balanced',
+      g2mBg: '#000000',
+      addSilentAudio: true,
+
+      m2gStart: 0,
+      m2gEnd: 3,
+      m2gFps: 12,
+      m2gWidth: 480,
+      m2gColors: 128,
+      m2gLoop: 'infinite',
+      m2gDither: true,
+    };
+
+    /* ============================================================
+       7. THEME & BACKEND CHECK
+       ============================================================ */
+    function applyTheme(mode) {
+      document.documentElement.setAttribute('data-theme', mode);
+      $('themeIconSun').classList.toggle('hidden', mode === 'dark');
+      $('themeIconMoon').classList.toggle('hidden', mode !== 'dark');
+      if (nativeBridge) { try { nativeBridge.setTheme(mode); } catch (_) {} } // system bar colors
+    }
+
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+
+    $('themeToggleBtn').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    window.addEventListener('themechange', e => {
+      if (e && e.detail && (e.detail.theme === 'dark' || e.detail.theme === 'light')) applyTheme(e.detail.theme);
+    });
+
+    async function probeBackend() {
+      if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+      try {
+        const res = await fetch('/api/health', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok) {
+          state.backendOnline = true;
+          state.backendEngine = data.engine || 'libx264';
+          const pill = $('enginePill');
+          pill.classList.add('pro');
+          pill.setAttribute('data-short', 'libx264');
+          $('engineText').textContent = `Pro Server · ${state.backendEngine}`;
+          $('silentAudioHint').textContent = 'Adds stereo silent AAC track (recommended for IG)';
+        }
+      } catch (_) {}
+    }
+
+    /* ============================================================
+       8. UI HELPERS & PASSPORT
+       ============================================================ */
+    function setProgress(show, phase = '', pct = 0, isAlt = false) {
+      $('progressBox').classList.toggle('hidden', !show);
+      if (show) {
+        $('progressPhase').textContent = phase;
+        $('progressPct').textContent = Math.round(pct * 100) + '%';
+        const fill = $('progressFill');
+        fill.style.width = Math.max(2, Math.min(100, pct * 100)) + '%';
+        fill.classList.toggle('alt', isAlt);
+      }
+    }
+
+    // The workspace is hidden until a file loads, so errors must also show on the landing
+    // screen. Otherwise a bad file looks like the picker did nothing.
+    function showError(msg) {
+      for (const id of ['errorBox', 'dropError']) {
+        $(id).textContent = msg || '';
+        $(id).classList.toggle('hidden', !msg);
+      }
+    }
+
+    const DROP_META = $('dropMeta').textContent;
+    function setLoading(on, text) {
+      $('dropzone').classList.toggle('loading', on);
+      $('dropMeta').textContent = on ? (text || 'Reading file…') : DROP_META;
+    }
+
+    function setBusy(on) {
+      state.busy = on;
+      $('convertBtn').disabled = on;
+      if (nativeBridge) { try { nativeBridge.setBusy(on); } catch (_) {} }
+    }
+
+    function showWarn(msg, showShrink = false) {
+      const el = $('warnBox');
+      if (!msg) { el.classList.add('hidden'); return; }
+      $('warnText').textContent = msg;
+      $('warnShrinkBtn').classList.toggle('hidden', !showShrink);
+      el.classList.remove('hidden');
+    }
+
+    function resetPassport() {
+      ['Wa', 'Ig', 'Ms'].forEach(k => {
+        $(`pass${k}Pill`).className = 'pass-pill wait';
+        $(`pass${k}Pill`).textContent = 'Pending';
+        $(`pass${k}Note`).textContent = 'Convert to verify compatibility';
+      });
+    }
+
+    function updatePassport(meta) {
+      const setRow = (k, ok, pillText, note) => {
+        $(`pass${k}Pill`).className = 'pass-pill ' + (ok ? 'ok' : 'warn');
+        $(`pass${k}Pill`).textContent = pillText;
+        $(`pass${k}Note`).textContent = note;
+      };
+      if (meta.direction === 'gif2mp4') {
+        const waOk = meta.bytes <= 16 * 1024 * 1024 && meta.width % 2 === 0 && meta.height % 2 === 0 && meta.faststart;
+        setRow('Wa', waOk, waOk ? 'Pass' : 'Large',
+          waOk ? `H.264 · faststart · ${formatBytes(meta.bytes)}` : `${formatBytes(meta.bytes)} exceeds 16 MB inline cap`);
+
+        const igDurOk = meta.duration >= 3.0;
+        const igSizeOk = meta.bytes <= 100 * 1024 * 1024;
+        const igOk = igDurOk && igSizeOk && meta.width % 2 === 0 && meta.faststart;
+        setRow('Ig', igOk, igOk ? 'Pass' : (igDurOk ? 'Large' : 'Short'),
+          igDurOk
+            ? `${meta.duration}s H.264${meta.hasAudio ? ' + AAC' : ' (DM ready)'}`
+            : `${meta.duration}s clip — use ≥3s loop for Reels/Stories`);
+
+        const msOk = meta.bytes <= 25 * 1024 * 1024 && meta.faststart;
+        setRow('Ms', msOk, msOk ? 'Pass' : 'Large',
+          msOk ? `H.264 Baseline · ${formatBytes(meta.bytes)}` : `${formatBytes(meta.bytes)} exceeds 25 MB limit`);
+      } else {
+        const waOk = meta.bytes <= 16 * 1024 * 1024;
+        setRow('Wa', waOk, waOk ? 'Pass' : 'Large',
+          waOk ? `GIF89a · ${formatBytes(meta.bytes)}` : `Try smaller width or fewer FPS`);
+
+        const igNote = 'DM ready · MP4 for Feed';
+        setRow('Ig', meta.bytes <= 15 * 1024 * 1024, 'DM OK', igNote);
+
+        const msOk = meta.bytes <= 25 * 1024 * 1024;
+        setRow('Ms', msOk, msOk ? 'Pass' : 'Large',
+          msOk ? `Looping GIF · ${formatBytes(meta.bytes)}` : `${formatBytes(meta.bytes)} over 25 MB`);
+      }
+    }
+
+    function updatePreviewStage() {
+      const img = $('previewImg');
+      const vid = $('previewVideo');
+      const badge = $('stageBadge');
+      const useOut = state.viewMode === 'converted' && state.outputUrl;
+
+      $('tabOriginal').classList.toggle('active', !useOut);
+      $('tabOriginal').setAttribute('aria-selected', String(!useOut));
+      $('tabConverted').classList.toggle('active', !!useOut);
+      $('tabConverted').setAttribute('aria-selected', String(!!useOut));
+      $('tabConverted').disabled = !state.outputUrl;
+
+      if (useOut) {
+        const isVideo = state.outputMeta.direction === 'gif2mp4';
+        badge.textContent = isVideo ? 'OUTPUT · MP4' : 'OUTPUT · GIF';
+        badge.className = 'stage-badge out';
+        if (isVideo) {
+          img.classList.add('hidden');
+          vid.classList.remove('hidden');
+          if (vid.src !== state.outputUrl) vid.src = state.outputUrl;
+          vid.play().catch(() => {});
+        } else {
+          vid.classList.add('hidden');
+          vid.pause();
+          img.classList.remove('hidden');
+          img.src = state.outputUrl;
+        }
+        $('specFormat').textContent = isVideo ? 'MP4 · H.264' : 'GIF89a';
+        $('specDims').textContent = `${state.outputMeta.width}×${state.outputMeta.height}`;
+        $('specDur').textContent = `${state.outputMeta.duration}s`;
+        $('specSize').textContent = formatBytes(state.outputMeta.bytes);
+      } else if (state.sourceUrl && state.detected) {
+        const isGif = state.detected.kind === 'gif';
+        badge.textContent = `SOURCE · ${state.detected.container}`;
+        badge.className = 'stage-badge';
+        if (isGif) {
+          vid.classList.add('hidden');
+          vid.pause();
+          img.classList.remove('hidden');
+          img.src = state.sourceUrl;
+        } else {
+          img.classList.add('hidden');
+          vid.classList.remove('hidden');
+          if (vid.src !== state.sourceUrl) vid.src = state.sourceUrl;
+        }
+        $('specFormat').textContent = state.detected.signature;
+        $('specDims').textContent = state.sourceMeta ? `${state.sourceMeta.width}×${state.sourceMeta.height}` : '—';
+        $('specDur').textContent = state.sourceMeta ? `${state.sourceMeta.duration}s` : '—';
+        $('specSize').textContent = formatBytes(state.file.size);
+      }
+    }
+
+    function setActiveInRow(rowId, valStr) {
+      document.querySelectorAll(`#${rowId} .pill-choice`).forEach(b => {
+        b.classList.toggle('active', b.dataset.val === valStr);
+      });
+    }
+
+    function applyPreset(presetKey) {
+      state.preset = presetKey;
+      const p = PRESETS[presetKey] || PRESETS.all;
+      $('presetHint').textContent = p.label;
+      document.querySelectorAll('#presetGrid .pill-choice').forEach(b => {
+        b.classList.toggle('active', b.dataset.preset === presetKey);
+      });
+
+      state.g2mWidth = p.g2mWidth;
+      state.g2mLoop = p.g2mLoop;
+      state.g2mQual = p.g2mQual;
+      state.m2gWidth = p.m2gWidth;
+      state.m2gFps = p.m2gFps;
+
+      setActiveInRow('g2mWidthRow', String(p.g2mWidth));
+      setActiveInRow('g2mLoopRow', p.g2mLoop);
+      setActiveInRow('g2mQualRow', p.g2mQual);
+      setActiveInRow('m2gWidthRow', String(p.m2gWidth));
+      setActiveInRow('m2gFpsRow', String(p.m2gFps));
+
+      $('g2mWidthVal').textContent = p.g2mWidth === 0 ? 'Original (even)' : `${p.g2mWidth}px max`;
+      $('g2mLoopVal').textContent = p.g2mLoop === 'auto3' ? 'Auto ≥3s' : `${p.g2mLoop}×`;
+      $('g2mQualVal').textContent = p.g2mQual.charAt(0).toUpperCase() + p.g2mQual.slice(1);
+      $('m2gWidthVal').textContent = `${p.m2gWidth}px`;
+      $('m2gFpsVal').textContent = `${p.m2gFps} fps`;
+    }
+
+    /* ============================================================
+       9. FILE INGESTION & AUTO-DETECT
+       ============================================================ */
+    function clearOutput() {
+      if (state.outputUrl) URL.revokeObjectURL(state.outputUrl);
+      state.outputBlob = null;
+      state.outputUrl = null;
+      state.outputMeta = null;
+      state.viewMode = 'original';
+      $('resultBox').classList.add('hidden');
+      showWarn('');
+      showError('');
+      resetPassport();
+    }
+
+    function goHome() {
+      state.job++; // cancels anything still running
+      setLoading(false);
+      setProgress(false);
+      if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
+      clearOutput();
+      state.file = null;
+      state.detected = null;
+      state.sourceMeta = null;
+      state.decodedGif = null;
+      state.sourceUrl = null;
+      $('previewVideo').removeAttribute('src');
+      $('previewVideo').load();
+      $('previewImg').removeAttribute('src');
+      $('workspace').classList.add('hidden');
+      $('dropStage').classList.remove('hidden');
+      window.scrollTo({ top: 0 });
+      const banner = $('detectBanner');
+      banner.className = 'detect-banner';
+      $('detectModeText').textContent = 'AUTO-DETECT · GIF ↔ MP4';
+      $('detectSigText').classList.add('hidden');
+      $('fileInput').value = '';
+    }
+
+    async function handleFileSelected(file) {
+      if (!file) return;
+      const job = ++state.job;
+      showError('');
+      clearOutput();
+      setProgress(false);
+      setLoading(true, `Reading ${file.name || 'file'}…`);
+      try {
+        if (file.size === 0) throw new Error('This file is empty. If it is stored in the cloud, download it to your device first.');
+        const det = await detectFileFormat(file);
+        if (job !== state.job) return;
+        if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
+        state.file = file;
+        state.detected = det;
+        state.decodedGif = null;
+        state.sourceUrl = URL.createObjectURL(file);
+
+        // Update auto-detect banner
+        const banner = $('detectBanner');
+        const sigEl = $('detectSigText');
+        sigEl.textContent = det.signature;
+        sigEl.classList.remove('hidden');
+
+        if (det.kind === 'gif') {
+          banner.className = 'detect-banner mode-gif2mp4';
+          $('detectModeText').textContent = 'DETECTED GIF → CONVERT TO MP4';
+          $('controlsGif2Mp4').classList.remove('hidden');
+          $('controlsGif2Mp4').style.display = 'flex';
+          $('controlsMp42Gif').classList.add('hidden');
+          $('controlsMp42Gif').style.display = 'none';
+          const btn = $('convertBtn');
+          btn.textContent = 'Convert to Sendable MP4';
+          btn.classList.remove('alt-mode');
+          $('silentAudioToggle').classList.toggle('hidden', !state.backendOnline);
+
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const decoded = parseGif(bytes);
+          if (job !== state.job) return;
+          state.decodedGif = decoded;
+          const durS = +(decoded.totalMs / 1000).toFixed(2);
+          state.sourceMeta = {
+            width: decoded.width,
+            height: decoded.height,
+            duration: durS,
+            frames: decoded.frames.length,
+            fps: +(decoded.frames.length / Math.max(0.05, durS)).toFixed(1)
+          };
+          $('fileMetaSub').textContent = `GIF detected (${det.signature}) · ${decoded.frames.length} frames · ${state.sourceMeta.fps} fps`;
+        } else {
+          banner.className = 'detect-banner mode-mp42gif';
+          $('detectModeText').textContent = 'DETECTED VIDEO → CONVERT TO GIF';
+          $('controlsGif2Mp4').classList.add('hidden');
+          $('controlsGif2Mp4').style.display = 'none';
+          $('controlsMp42Gif').classList.remove('hidden');
+          $('controlsMp42Gif').style.display = 'flex';
+          const btn = $('convertBtn');
+          btn.textContent = 'Convert to Crisp GIF';
+          btn.classList.add('alt-mode');
+
+          const meta = await probeVideoInBrowser(state.sourceUrl);
+          if (job !== state.job) return;
+          state.sourceMeta = meta;
+          const maxT = Math.max(0.5, +meta.duration.toFixed(1));
+          const defEnd = Math.min(maxT, 8);
+          state.m2gStart = 0;
+          state.m2gEnd = defEnd;
+          $('m2gStart').max = maxT;
+          $('m2gStart').value = 0;
+          $('m2gEnd').max = maxT;
+          $('m2gEnd').value = defEnd;
+          updateTrimLabel();
+          $('fileMetaSub').textContent = `${det.container} detected (${det.signature}) · ${meta.width}×${meta.height} · ${meta.duration}s`;
+        }
+
+        $('fileNameLabel').textContent = file.name || 'media';
+        $('dropStage').classList.add('hidden');
+        $('workspace').classList.remove('hidden');
+        updatePreviewStage();
+        window.scrollTo({ top: 0 });
+      } catch (err) {
+        if (job !== state.job) return;
+        goHome();
+        showError(err && err.message ? err.message : 'Could not read this file.');
+      } finally {
+        $('fileInput').value = ''; // so picking the same file again still fires "change"
+        if (job === state.job) setLoading(false);
+      }
+    }
+
+    const waitFor = (el, ev, ms) => new Promise(resolve => {
+      const done = ok => { clearTimeout(t); el.removeEventListener(ev, hit); resolve(ok); };
+      const hit = () => done(true);
+      const t = setTimeout(() => done(false), ms);
+      el.addEventListener(ev, hit);
+    });
+
+    // Opens a video. With needFrame, also waits until the first picture can be drawn.
+    function openVideo(url, needFrame) {
+      return new Promise((resolve, reject) => {
+        const v = document.createElement('video');
+        v.muted = true;
+        v.defaultMuted = true;
+        v.playsInline = true;
+        v.setAttribute('playsinline', '');
+        v.preload = needFrame ? 'auto' : 'metadata';
+        const finish = (fn, arg) => { clearTimeout(timer); clearTimeout(nudge); v.onerror = v.onloadedmetadata = v.onloadeddata = null; fn(arg); };
+        const timer = setTimeout(() => finish(reject, new Error('Timed out reading this video. Try a shorter or smaller clip.')), 20000);
+        // iOS Safari won't load frame data until playback starts
+        const nudge = needFrame ? setTimeout(() => { v.play().then(() => v.pause()).catch(() => {}); }, 1200) : 0;
+        v.onerror = () => finish(reject, new Error('This device cannot decode this video (often HEVC/H.265 from iPhone or newer cameras). Re-save it as H.264 MP4 and try again.'));
+        v[needFrame ? 'onloadeddata' : 'onloadedmetadata'] = () => finish(resolve, v);
+        v.src = url;
+        v.load();
+      });
+    }
+
+    const closeVideo = v => { v.removeAttribute('src'); v.load(); };
+
+    async function probeVideoInBrowser(url) {
+      const v = await openVideo(url, false);
+      try {
+        if (!v.videoWidth || !v.videoHeight) throw new Error('No picture found in this file. It may be audio only, or use a video codec this device cannot decode.');
+        if (v.duration === Infinity) { // recorded WebM files often lack a duration until seeked
+          const changed = waitFor(v, 'durationchange', 4000);
+          v.currentTime = 1e7;
+          await changed;
+        }
+        return {
+          width: v.videoWidth,
+          height: v.videoHeight,
+          duration: Number.isFinite(v.duration) && v.duration > 0 ? +v.duration.toFixed(2) : 2.0,
+          frames: 0,
+          fps: 0
+        };
+      } finally { closeVideo(v); }
+    }
+
+    const MAX_CLIP_S = 15; // longest GIF the converter will make
+    function updateTrimLabel() {
+      const s = Number(state.m2gStart);
+      const e = Number(state.m2gEnd);
+      const dur = Math.max(0.1, e - s);
+      $('m2gTrimVal').textContent = `${s.toFixed(1)}s → ${e.toFixed(1)}s (${dur > MAX_CLIP_S ? `first ${MAX_CLIP_S}` : dur.toFixed(1)}s)`;
+    }
+
+    /* ============================================================
+       10. CONVERSION ENGINE (Pro Server or 100% Browser)
+       ============================================================ */
+    async function runConversion() {
+      if (!state.file || !state.detected || state.busy) return;
+      const job = state.job;
+      const progress = (ph, p) => {
+        if (job !== state.job) throw CANCELLED;
+        setProgress(true, ph, p, isAlt);
+      };
+      setBusy(true);
+      showError('');
+      showWarn('');
+      const isAlt = state.detected.kind !== 'gif';
+      setProgress(true, state.backendOnline ? 'Uploading to libx264 engine…' : 'Preparing frames…', 0.08, isAlt);
+
+      try {
+        let blob, meta, outName;
+
+        if (state.backendOnline) {
+          const fd = new FormData();
+          fd.append('file', state.file);
+          fd.append('mode', state.detected.kind === 'gif' ? 'gif2mp4' : 'mp42gif');
+          fd.append('preset', state.preset);
+          if (state.detected.kind === 'gif') {
+            fd.append('max_width', String(state.g2mWidth));
+            fd.append('quality', state.g2mQual);
+            fd.append('bg_color', state.g2mBg);
+            fd.append('add_silent_audio', state.addSilentAudio ? 'true' : 'false');
+            if (state.g2mLoop === 'auto3') { fd.append('min_duration', '3.0'); fd.append('loops', '0'); }
+            else { fd.append('min_duration', '0'); fd.append('loops', String(state.g2mLoop)); }
+          } else {
+            fd.append('max_width', String(state.m2gWidth));
+            fd.append('fps', String(state.m2gFps));
+            fd.append('trim_start', String(state.m2gStart));
+            fd.append('trim_end', String(state.m2gEnd));
+            fd.append('colors', String(state.m2gColors));
+            fd.append('dither', state.m2gDither ? 'true' : 'false');
+            fd.append('loop_mode', state.m2gLoop);
+          }
+
+          setProgress(true, isAlt ? 'Encoding adaptive GIF…' : 'Encoding H.264 + faststart…', 0.48, isAlt);
+          const resp = await fetch('/api/convert', { method: 'POST', body: fd });
+          if (!resp.ok) {
+            let detail = 'Server conversion failed.';
+            try { const j = await resp.json(); if (j.detail) detail = j.detail; } catch (_) {}
+            throw new Error(detail);
+          }
+          blob = await resp.blob();
+          outName = resp.headers.get('X-Whyif-Filename') || (cleanStem(state.file.name) + (isAlt ? '-whyif.gif' : '-whyif.mp4'));
+          meta = {
+            direction: resp.headers.get('X-Whyif-Direction') || (isAlt ? 'mp42gif' : 'gif2mp4'),
+            engine: resp.headers.get('X-Whyif-Engine') || 'libx264 (PyAV)',
+            codec: resp.headers.get('X-Whyif-Codec') || (isAlt ? 'GIF89a' : 'H.264 · yuv420p'),
+            width: Number(resp.headers.get('X-Whyif-Width')) || 0,
+            height: Number(resp.headers.get('X-Whyif-Height')) || 0,
+            duration: Number(resp.headers.get('X-Whyif-Duration')) || 0,
+            frames: Number(resp.headers.get('X-Whyif-Frames')) || 0,
+            fps: Number(resp.headers.get('X-Whyif-Fps')) || 0,
+            bytes: blob.size,
+            faststart: resp.headers.get('X-Whyif-Faststart') === '1',
+            hasAudio: resp.headers.get('X-Whyif-Has-Audio') === '1',
+          };
+        } else if (state.detected.kind === 'gif') {
+          const res = await convertGifToMp4Client(progress);
+          blob = res.blob; meta = res.meta; outName = res.outName;
+        } else {
+          const res = await convertMp4ToGifClient(progress);
+          blob = res.blob; meta = res.meta; outName = res.outName;
+        }
+
+        if (job !== state.job) return;
+        if (state.outputUrl) URL.revokeObjectURL(state.outputUrl);
+        state.outputBlob = blob;
+        state.outputUrl = URL.createObjectURL(blob);
+        state.outputMeta = meta;
+        state.outputName = outName;
+        state.viewMode = 'converted';
+
+        setProgress(true, 'Done!', 1, isAlt);
+        setTimeout(() => setProgress(false), 380);
+
+        updatePreviewStage();
+        updatePassport(meta);
+        renderResultBox(meta);
+      } catch (err) {
+        if (job !== state.job) return;
+        setProgress(false);
+        showError(err && err.message ? err.message : 'Conversion failed. Please try another setting or file.');
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function convertGifToMp4Client(progress) {
+      const gif = state.decodedGif;
+      const { g2mWidth, g2mLoop, g2mQual, g2mBg } = state;
+
+      const capW = g2mWidth > 0 ? g2mWidth : gif.width;
+      const scale = Math.min(1, capW / gif.width);
+      let outW = evenDim(gif.width * scale);
+      let outH = evenDim(gif.height * scale);
+
+      const loops = g2mLoop === 'auto3'
+        ? Math.max(1, Math.min(60, Math.ceil(3000 / Math.max(20, gif.totalMs))))
+        : Math.max(1, Number(g2mLoop) || 1);
+      const durs = [];
+      for (let r = 0; r < loops; r++) for (const f of gif.frames) durs.push(f.delayMs);
+      const totalMs = durs.reduce((a, b) => a + b, 0);
+
+      progress('Compositing GIF frames…', 0.14);
+      await nextTick();
+
+      const srcCanvas = document.createElement('canvas');
+      srcCanvas.width = gif.width; srcCanvas.height = gif.height;
+      const srcCtx = srcCanvas.getContext('2d');
+
+      // Decodes, composites and scales one frame per call; only one frame is ever in memory.
+      const makeRenderer = (W, H) => {
+        const next = createGifPlayer(gif);
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingQuality = 'high';
+        const cover = Math.max(W / gif.width, H / gif.height);
+        const dw = gif.width * cover, dh = gif.height * cover;
+        return () => {
+          srcCtx.putImageData(new ImageData(next(), gif.width, gif.height), 0, 0);
+          ctx.fillStyle = g2mBg;
+          ctx.fillRect(0, 0, W, H);
+          ctx.drawImage(srcCanvas, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          return c;
+        };
+      };
+
+      let enc = await tryEncodeWebCodecsMP4(makeRenderer(outW, outH), outW, outH, durs, g2mQual, progress);
+      if (!enc) {
+        // Android's hardware H.264 encoders often accept only 16-pixel-aligned, not-too-small sizes.
+        const up = Math.max(1, 144 / Math.min(outW, outH));
+        const W16 = Math.max(16, Math.round(outW * up / 16) * 16);
+        const H16 = Math.max(16, Math.round(outH * up / 16) * 16);
+        if (W16 !== outW || H16 !== outH) {
+          enc = await tryEncodeWebCodecsMP4(makeRenderer(W16, H16), W16, H16, durs, g2mQual, progress);
+          if (enc) { outW = W16; outH = H16; }
+        }
+      }
+      if (!enc) {
+        enc = await encodeIpcmFallbackMP4(makeRenderer(outW, outH), gif.frames.length, outW, outH, durs, progress);
+        if (enc.bytes.length > 16 * 1024 * 1024) {
+          showWarn(`This browser has no H.264 encoder, so the MP4 is uncompressed: ${formatBytes(enc.bytes.length)}, over WhatsApp's 16 MB cap. Shrink it, or use an up-to-date Chrome, Edge or Safari.`, outW > 360);
+        }
+      }
+
+      const blob = new Blob([enc.bytes], { type: 'video/mp4' });
+      const suffix = state.preset !== 'all' ? `-${state.preset}` : '';
+      return {
+        blob,
+        outName: `${cleanStem(state.file.name)}-whyif${suffix}.mp4`,
+        meta: {
+          direction: 'gif2mp4',
+          engine: enc.engine,
+          codec: enc.codec,
+          width: outW,
+          height: outH,
+          duration: +(totalMs / 1000).toFixed(2),
+          frames: durs.length,
+          fps: +(durs.length / Math.max(0.05, totalMs / 1000)).toFixed(1),
+          bytes: blob.size,
+          faststart: true,
+          hasAudio: false,
+          loops
+        }
+      };
+    }
+
+    async function convertMp4ToGifClient(progress) {
+      const start = Math.max(0, Number(state.m2gStart) || 0);
+      const end = Math.max(start + 0.2, Math.min(start + MAX_CLIP_S, Number(state.m2gEnd) || (start + 3)));
+      const fps = Math.max(4, Math.min(24, Number(state.m2gFps) || 12));
+      const opts = { colors: state.m2gColors, dither: state.m2gDither, loopMode: state.m2gLoop };
+
+      progress('Opening video…', 0.02);
+      const v = await openVideo(state.sourceUrl, true);
+      let encoded, outW, outH;
+      try {
+        const scale = Math.min(1, state.m2gWidth / v.videoWidth);
+        outW = Math.max(2, Math.round(v.videoWidth * scale));
+        outH = Math.max(2, Math.round(v.videoHeight * scale));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outW; canvas.height = outH;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        ctx.imageSmoothingQuality = 'high';
+
+        const lastT = Math.max(0, (Number.isFinite(v.duration) ? v.duration : end) - 0.02);
+        const count = Math.max(1, Math.round((Math.min(end, lastT + 0.02) - start) * fps));
+        let missed = 0;
+
+        encoded = await encodeGifFrames({
+          count,
+          delayMs: 1000 / fps,
+          get: async i => {
+            const seeked = waitFor(v, 'seeked', 5000);
+            v.currentTime = Math.min(lastT, start + i / fps + 0.001);
+            if (await seeked) missed = 0;
+            else if (++missed >= 3) throw new Error('This video could not be read frame by frame on this device. Try a shorter or smaller clip.');
+            ctx.drawImage(v, 0, 0, outW, outH);
+            return ctx.getImageData(0, 0, outW, outH).data;
+          }
+        }, outW, outH, opts, progress);
+      } finally { closeVideo(v); }
+
+      const blob = new Blob([encoded.bytes], { type: 'image/gif' });
+      return {
+        blob,
+        outName: `${cleanStem(state.file.name)}-whyif.gif`,
+        meta: {
+          direction: 'mp42gif',
+          engine: 'Pure-JS GIF89a',
+          codec: `GIF89a · ${encoded.colorCount} colors`,
+          width: outW,
+          height: outH,
+          duration: +(encoded.totalMs / 1000).toFixed(2),
+          frames: encoded.frameCount,
+          fps,
+          bytes: blob.size,
+          faststart: false,
+          hasAudio: false
+        }
+      };
+    }
+
+    function renderResultBox(meta) {
+      const box = $('resultBox');
+      box.classList.remove('hidden');
+      const srcSz = state.file.size;
+      const diffPct = Math.round(((meta.bytes - srcSz) / Math.max(1, srcSz)) * 100);
+      const sign = diffPct <= 0 ? '' : '+';
+      $('resultTitle').textContent = meta.direction === 'gif2mp4' ? 'Sendable MP4 ready' : 'Looping GIF ready';
+      $('resultDelta').textContent = `${formatBytes(srcSz)} → ${formatBytes(meta.bytes)} (${sign}${diffPct}%)`;
+      $('resultMeta').textContent =
+        `${meta.codec} · ${meta.width}×${meta.height} · ${meta.duration}s (${meta.frames} frames) · Engine: ${meta.engine}`;
+      $('downloadBtn').textContent = meta.direction === 'gif2mp4' ? 'Download MP4' : 'Download GIF';
+      $('downloadBtn').classList.toggle('alt-mode', meta.direction !== 'gif2mp4');
+
+      const canShare = !!(navigator.canShare && state.outputBlob);
+      let shareOk = false;
+      if (canShare) {
+        try {
+          const testFile = new File([state.outputBlob], state.outputName, { type: state.outputBlob.type });
+          shareOk = navigator.canShare({ files: [testFile] });
+        } catch (_) {}
+      }
+      $('shareBtn').classList.toggle('hidden', !shareOk && !nativeBridge);
+    }
+
+    /* ============================================================
+       11. BUILT-IN LIVE SAMPLE GENERATORS (no placeholders!)
+       ============================================================ */
+    async function generateSampleGifFile() {
+      const W = 280, H = 280, N = 14;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      const frames = [];
+
+      for (let i = 0; i < N; i++) {
+        const t = (i / N) * Math.PI * 2;
+        // Tactile warm studio background
+        ctx.fillStyle = '#141412';
+        ctx.fillRect(0, 0, W, H);
+        // Subtle orbit ring
+        ctx.strokeStyle = 'rgba(243, 239, 230, 0.16)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(W / 2, H / 2, 82, 0, Math.PI * 2);
+        ctx.stroke();
+        // Bouncing vermilion sphere
+        const bx = W / 2 + Math.cos(t) * 66;
+        const by = H / 2 + Math.sin(t) * 66;
+        ctx.fillStyle = '#FF5A3B';
+        ctx.beginPath();
+        ctx.arc(bx, by, 28, 0, Math.PI * 2);
+        ctx.fill();
+        // Counter-orbit mint dot
+        ctx.fillStyle = '#29C287';
+        ctx.beginPath();
+        ctx.arc(W / 2 - Math.cos(t * 2) * 34, H / 2 - Math.sin(t * 2) * 34, 11, 0, Math.PI * 2);
+        ctx.fill();
+        // Crisp wordmark
+        ctx.fillStyle = '#F5F2EB';
+        ctx.font = '800 22px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('WHYIF', W / 2, H / 2);
+
+        frames.push(ctx.getImageData(0, 0, W, H).data);
+      }
+      const enc = await encodeGifFrames({ count: N, delayMs: 80, get: i => frames[i] }, W, H, { colors: 64, dither: false, loopMode: 'infinite' });
+      return new File([enc.bytes], 'whyif-bounce-sample.gif', { type: 'image/gif' });
+    }
+
+    async function generateSampleMp4File() {
+      const W = 288, H = 288, N = 16;
+      const canvases = [];
+      const durs = [];
+      for (let i = 0; i < N; i++) {
+        const t = (i / N) * Math.PI * 2;
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        const grad = ctx.createLinearGradient(0, 0, W, H);
+        grad.addColorStop(0, '#0B7A88');
+        grad.addColorStop(1, '#141412');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(t);
+        ctx.fillStyle = '#F3EFE6';
+        ctx.fillRect(-52, -52, 104, 104);
+        ctx.fillStyle = '#FF5A3B';
+        ctx.beginPath();
+        ctx.arc(0, -52, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = '#141412';
+        ctx.font = '800 18px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('MP4', W / 2, H / 2);
+
+        canvases.push(c);
+        durs.push(75);
+      }
+      let enc = await tryEncodeWebCodecsMP4(i => canvases[i], W, H, durs, 'balanced');
+      if (!enc) enc = await encodeIpcmFallbackMP4(i => canvases[i], N, W, H, durs);
+      return new File([enc.bytes], 'whyif-spin-sample.mp4', { type: 'video/mp4' });
+    }
+
+    /* ============================================================
+       12. EVENT WIRING
+       ============================================================ */
+    const dropzone = $('dropzone');
+    const fileInput = $('fileInput');
+
+    $('brandHomeBtn').addEventListener('click', e => { e.preventDefault(); goHome(); });
+    // Clicks, taps, Enter and Space all land on the real file input covering the drop zone.
+    fileInput.addEventListener('change', () => { if (fileInput.files && fileInput.files[0]) handleFileSelected(fileInput.files[0]); });
+
+    ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation(); dropzone.classList.add('dragover');
+    }));
+    ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation(); dropzone.classList.remove('dragover');
+    }));
+    dropzone.addEventListener('drop', e => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFileSelected(f);
+    });
+
+    // Global drag-drop fallback when inside workspace
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('drop', e => {
+      if (e.target === dropzone || dropzone.contains(e.target)) return;
+      e.preventDefault();
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handleFileSelected(f);
+    });
+
+    $('sampleGifBtn').addEventListener('click', async () => {
+      const btn = $('sampleGifBtn');
+      const old = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'Generating sample…';
+      try { const f = await generateSampleGifFile(); await handleFileSelected(f); }
+      catch (err) { showError((err && err.message) || 'Could not create the sample.'); }
+      finally { btn.disabled = false; btn.innerHTML = old; }
+    });
+
+    $('sampleMp4Btn').addEventListener('click', async () => {
+      const btn = $('sampleMp4Btn');
+      const old = btn.innerHTML;
+      btn.disabled = true; btn.textContent = 'Generating sample…';
+      try { const f = await generateSampleMp4File(); await handleFileSelected(f); }
+      catch (err) { showError((err && err.message) || 'Could not create the sample.'); }
+      finally { btn.disabled = false; btn.innerHTML = old; }
+    });
+
+    $('changeFileBtn').addEventListener('click', () => goHome());
+    $('tabOriginal').addEventListener('click', () => { state.viewMode = 'original'; updatePreviewStage(); });
+    $('tabConverted').addEventListener('click', () => { if (state.outputUrl) { state.viewMode = 'converted'; updatePreviewStage(); } });
+
+    document.querySelectorAll('#presetGrid .pill-choice').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    // GIF -> MP4 controls
+    document.querySelectorAll('#g2mWidthRow .pill-choice').forEach(btn => btn.addEventListener('click', () => {
+      state.g2mWidth = Number(btn.dataset.val);
+      setActiveInRow('g2mWidthRow', btn.dataset.val);
+      $('g2mWidthVal').textContent = state.g2mWidth === 0 ? 'Original (even)' : `${state.g2mWidth}px max`;
+    }));
+    document.querySelectorAll('#g2mLoopRow .pill-choice').forEach(btn => btn.addEventListener('click', () => {
+      state.g2mLoop = btn.dataset.val;
+      setActiveInRow('g2mLoopRow', btn.dataset.val);
+      $('g2mLoopVal').textContent = state.g2mLoop === 'auto3' ? 'Auto ≥3s' : `${state.g2mLoop}×`;
+    }));
+    document.querySelectorAll('#g2mQualRow .pill-choice').forEach(btn => btn.addEventListener('click', () => {
+      state.g2mQual = btn.dataset.val;
+      setActiveInRow('g2mQualRow', btn.dataset.val);
+      $('g2mQualVal').textContent = state.g2mQual.charAt(0).toUpperCase() + state.g2mQual.slice(1);
+    }));
+
+    const setBg = hex => {
+      state.g2mBg = hex.toUpperCase();
+      $('g2mBgVal').textContent = state.g2mBg;
+      $('g2mBgPicker').value = state.g2mBg;
+      document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s.dataset.bg.toUpperCase() === state.g2mBg));
+    };
+    document.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => setBg(s.dataset.bg)));
+    $('g2mBgPicker').addEventListener('input', e => setBg(e.target.value));
+
+    const toggleSilent = () => {
+      state.addSilentAudio = !state.addSilentAudio;
+      $('silentAudioSwitch').classList.toggle('on', state.addSilentAudio);
+      $('silentAudioToggle').setAttribute('aria-checked', String(state.addSilentAudio));
+    };
+    $('silentAudioToggle').addEventListener('click', toggleSilent);
+    $('silentAudioToggle').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleSilent(); } });
+
+    // MP4 -> GIF controls
+    $('m2gStart').addEventListener('input', e => {
+      let s = Number(e.target.value);
+      if (s >= state.m2gEnd - 0.2) { s = Math.max(0, state.m2gEnd - 0.2); e.target.value = s; }
+      state.m2gStart = s; updateTrimLabel();
+    });
+    $('m2gEnd').addEventListener('input', e => {
+      let en = Number(e.target.value);
+      if (en <= state.m2gStart + 0.2) { en = state.m2gStart + 0.2; e.target.value = en; }
+      state.m2gEnd = en; updateTrimLabel();
+    });
+    document.querySelectorAll('#m2gFpsRow .pill-choice').forEach(btn => btn.addEventListener('click', () => {
+      state.m2gFps = Number(btn.dataset.val);
+      setActiveInRow('m2gFpsRow', btn.dataset.val);
+      $('m2gFpsVal').textContent = `${state.m2gFps} fps`;
+    }));
+    document.querySelectorAll('#m2gWidthRow .pill-choice').forEach(btn => btn.addEventListener('click', () => {
+      state.m2gWidth = Number(btn.dataset.val);
+      setActiveInRow('m2gWidthRow', btn.dataset.val);
+      $('m2gWidthVal').textContent = `${state.m2gWidth}px`;
+    }));
+    document.querySelectorAll('#m2gColorRow .pill-choice').forEach(btn => btn.addEventListener('click', () => {
+      state.m2gColors = Number(btn.dataset.val);
+      setActiveInRow('m2gColorRow', btn.dataset.val);
+      $('m2gColorVal').textContent = `${state.m2gColors} colors`;
+    }));
+    document.querySelectorAll('#m2gLoopRow .pill-choice').forEach(btn => btn.addEventListener('click', () => {
+      state.m2gLoop = btn.dataset.val;
+      setActiveInRow('m2gLoopRow', btn.dataset.val);
+    }));
+
+    const toggleDither = () => {
+      state.m2gDither = !state.m2gDither;
+      $('ditherSwitch').classList.toggle('on', state.m2gDither);
+      $('ditherToggle').setAttribute('aria-checked', String(state.m2gDither));
+    };
+    $('ditherToggle').addEventListener('click', toggleDither);
+    $('ditherToggle').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleDither(); } });
+
+    $('convertBtn').addEventListener('click', runConversion);
+    $('warnShrinkBtn').addEventListener('click', () => {
+      state.g2mWidth = 360;
+      setActiveInRow('g2mWidthRow', '360');
+      $('g2mWidthVal').textContent = '360px max';
+      runConversion();
+    });
+
+    $('downloadBtn').addEventListener('click', () => {
+      if (!state.outputUrl) return;
+      if (nativeBridge) { nativeExport('save'); return; }
+      const a = document.createElement('a');
+      a.href = state.outputUrl;
+      a.download = state.outputName || 'whyif-output';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+
+    $('shareBtn').addEventListener('click', async () => {
+      if (!state.outputBlob) return;
+      if (nativeBridge) { nativeExport('share'); return; }
+      try {
+        const f = new File([state.outputBlob], state.outputName, { type: state.outputBlob.type });
+        await navigator.share({ files: [f], title: 'Converted with Whyif' });
+      } catch (_) {}
+    });
+
+    $('copySpecBtn').addEventListener('click', async () => {
+      if (!state.outputMeta) return;
+      const m = state.outputMeta;
+      const txt = `Whyif Output: ${state.outputName} | ${m.codec} | ${m.width}x${m.height} | ${m.duration}s | ${formatBytes(m.bytes)} | made with love by insaf0902`;
+      let ok = false;
+      try { await navigator.clipboard.writeText(txt); ok = true; }
+      catch (_) { // clipboard API is blocked on file:// pages and in some WebViews
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove();
+      }
+      const btn = $('copySpecBtn');
+      btn.textContent = ok ? 'Copied!' : 'Copy failed';
+      setTimeout(() => { btn.textContent = 'Copy Info'; }, 1400);
+    });
+
+    /* ============================================================
+       13. ANDROID APP BRIDGE (save to gallery, share sheet, incoming shares)
+       File picking needs nothing here: the app implements the standard WebView file chooser.
+       ============================================================ */
+    let exported = null; // { blob, id } already copied to the app, so Save then Share copies once
+
+    async function sendToNative(blob, name) {
+      if (exported && exported.blob === blob) return exported.id;
+      const id = nativeBridge.beginFile(name);
+      if (!id) throw new Error('Not enough free storage on this phone.');
+      const CHUNK = 192 * 1024;
+      for (let off = 0; off < blob.size; off += CHUNK) {
+        const part = new Uint8Array(await blob.slice(off, off + CHUNK).arrayBuffer());
+        let bin = '';
+        for (let j = 0; j < part.length; j += 0x8000) bin += String.fromCharCode.apply(null, part.subarray(j, j + 0x8000));
+        if (!nativeBridge.appendChunk(id, btoa(bin))) throw new Error('Could not write the file. The phone may be out of storage.');
+      }
+      exported = { blob, id };
+      return id;
+    }
+
+    async function nativeExport(action) {
+      if (!state.outputBlob) return;
+      const btn = $(action === 'save' ? 'downloadBtn' : 'shareBtn');
+      if (btn.disabled) return;
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = action === 'save' ? 'Saving…' : 'Opening…';
+      showError('');
+      try {
+        const id = await sendToNative(state.outputBlob, state.outputName);
+        const res = action === 'save' ? nativeBridge.saveFile(id) : nativeBridge.shareFile(id);
+        if (res === 'PERMISSION') {
+          // Android 9 and older: the app is now showing the storage prompt and calls back below
+          window.__whyifStorageGranted = () => { window.__whyifStorageGranted = null; nativeExport('save'); };
+        } else if (res !== 'OK') {
+          exported = null;
+          throw new Error(res || 'Something went wrong.');
+        } else if (action === 'save') {
+          btn.textContent = 'Saved ✓';
+          await new Promise(r => setTimeout(r, 1500));
+        }
+      } catch (err) {
+        showError((err && err.message) || 'Something went wrong.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    }
+
+    if (nativeBridge) {
+      $('enginePill').classList.add('android-ok');
+      $('enginePill').setAttribute('data-short', 'Android');
+      $('engineText').textContent = 'Android · Offline & Private';
+      $('silentAudioToggle').classList.add('hidden');
+      $('dropTitle').textContent = 'Choose a GIF or video';
+
+      // A file shared into Whyif from another app
+      window.__whyifReceive = async (url, name, mime) => {
+        goHome();
+        setLoading(true, `Reading ${name}…`);
+        const job = state.job;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('Could not open the shared file.');
+          const blob = await res.blob();
+          if (job !== state.job) return;
+          await handleFileSelected(new File([blob], name, { type: mime || blob.type }));
+        } catch (err) {
+          if (job !== state.job) return;
+          setLoading(false);
+          showError((err && err.message) || 'Could not open the shared file.');
+        }
+      };
+
+      // Hardware back: leave the workspace first, then the app
+      window.__whyifBack = () => {
+        if ($('workspace').classList.contains('hidden')) return false;
+        goHome();
+        return true;
+      };
+    }
+
+    // Boot
+    if (nativeBridge) nativeBridge.pageReady();
+    else probeBackend();
+  })();
+  </script>
+</body>
+</html>

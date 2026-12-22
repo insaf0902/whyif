@@ -1,0 +1,39 @@
+plugins { id "com.android.application" }
+
+android {
+    namespace "com.insaf0902.whyif"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.insaf0902.whyif"
+        minSdk 24
+        targetSdk 35
+        versionCode 2
+        versionName "1.1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+    // Signing details live in android/keystore.properties, which is never committed.
+    def keyFile = rootProject.file("keystore.properties")
+    if (keyFile.exists()) {
+        def key = new Properties()
+        keyFile.withInputStream { key.load(it) }
+        signingConfigs {
+            release {
+                storeFile rootProject.file(key.storeFile)
+                storePassword key.password
+                keyAlias key.alias
+                keyPassword key.password
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
+}
+
+// The app ships the same page as the website: ../web/index.html is the only copy to edit.
+tasks.register("copyWeb", Copy) {
+    from "../../web/index.html"
+    into "src/main/assets"
+}
+preBuild.dependsOn "copyWeb"
