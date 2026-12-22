@@ -490,6 +490,18 @@
     .chip-dot { width: 8px; height: 8px; border-radius: 50%; }
 
     /* ---- PLATFORM STRIP ---- */
+    .app-link {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 14px;
+      margin: 20px 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+    .app-link a { text-decoration: none; }
+
     .compat-strip {
       display: flex;
       flex-wrap: wrap;
@@ -1412,6 +1424,12 @@
           </div>
         </div>
       </section>
+
+      <!-- Always points at the APK in the newest full GitHub release. Hidden inside the app itself. -->
+      <div class="app-link" id="appLink">
+        <span>Whyif is also an Android app (7.0+), and it works offline.</span>
+        <a class="btn-secondary" href="https://github.com/insaf0902/whyif/releases/latest/download/Whyif.apk">Download for Android (APK)</a>
+      </div>
 
       <div class="compat-strip">
         <span class="compat-item">● H.264 Baseline · yuv420p</span>
@@ -3447,6 +3465,7 @@
       $('engineText').textContent = 'Android · Offline & Private';
       $('silentAudioToggle').classList.add('hidden');
       $('dropTitle').textContent = 'Choose a GIF or video';
+      $('appLink').classList.add('hidden');
 
       // A file shared into Whyif from another app
       window.__whyifReceive = async (url, name, mime) => {
